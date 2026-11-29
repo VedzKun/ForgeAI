@@ -182,8 +182,20 @@ class LLMClient:
                     time.sleep(wait_sec)
                     continue
 
-                # Handle 400 JSON validation failure (max_tokens too low for json_mode)
+                # Handle 400 JSON validation failure (empty response or token truncation)
                 if "json_validate_failed" in err_msg or "failed_generation" in err_msg:
+                    # Check if the model returned an empty response vs. truncated JSON
+                    is_empty = "'failed_generation': ''" in str(exc) or "failed_generation': ''" in str(exc)
+                    if is_empty:
+                        wait = 2.0 ** attempt
+                        logger.warning(
+                            "JSON generation returned empty on model '%s'. "
+                            "Retrying in %.1fs (attempt %d/%d)...",
+                            kwargs["model"], wait, attempt + 1, max_retries,
+                        )
+                        time.sleep(wait)
+                        continue
+
                     old_max = kwargs.get("max_tokens", 2048)
                     new_max = min(old_max * 2, 8192)
                     if new_max > old_max:
@@ -194,8 +206,15 @@ class LLMClient:
                         )
                         kwargs["max_tokens"] = new_max
                         continue
-                    # Already at max — fall through to raise
-                    logger.error("JSON generation still failing at max_tokens=%d", new_max)
+                    # Already at max — simple retry with backoff
+                    wait = 2.0 ** attempt
+                    logger.warning(
+                        "JSON generation still failing at max_tokens=%d. "
+                        "Retrying in %.1fs (attempt %d/%d)...",
+                        new_max, wait, attempt + 1, max_retries,
+                    )
+                    time.sleep(wait)
+                    continue
 
                 logger.error("LLM call failed: %s", exc)
                 raise
