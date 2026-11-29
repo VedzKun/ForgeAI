@@ -295,7 +295,7 @@ class Judge:
 
         response = self._llm.judge(
             prompt=prompt,
-            max_tokens=500,
+            max_tokens=1500,
             json_mode=True,
         )
 

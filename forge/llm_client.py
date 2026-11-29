@@ -178,6 +178,21 @@ class LLMClient:
                     time.sleep(wait_sec)
                     continue
 
+                # Handle 400 JSON validation failure (max_tokens too low for json_mode)
+                if "json_validate_failed" in err_msg or "failed_generation" in err_msg:
+                    old_max = kwargs.get("max_tokens", 2048)
+                    new_max = min(old_max * 2, 8192)
+                    if new_max > old_max:
+                        logger.warning(
+                            "JSON generation truncated at max_tokens=%d. "
+                            "Retrying with max_tokens=%d (attempt %d/%d)...",
+                            old_max, new_max, attempt + 1, max_retries,
+                        )
+                        kwargs["max_tokens"] = new_max
+                        continue
+                    # Already at max — fall through to raise
+                    logger.error("JSON generation still failing at max_tokens=%d", new_max)
+
                 logger.error("LLM call failed: %s", exc)
                 raise
 
