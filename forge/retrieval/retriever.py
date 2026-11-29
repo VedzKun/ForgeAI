@@ -11,7 +11,7 @@ import math
 from typing import Any
 
 from forge.retrieval.document_loader import RawDocument
-from forge.retrieval.vector_store import VectorStore
+from forge.retrieval.vector_store import VectorStore, tokenize_for_retrieval
 from forge.config import settings
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ class HybridRetriever:
     def _init_bm25(self) -> None:
         try:
             from rank_bm25 import BM25Okapi
-            tokenized = [text.lower().split() for text in self._bm25_corpus]
+            tokenized = [tokenize_for_retrieval(text) or ["_empty_"] for text in self._bm25_corpus]
             self._bm25 = BM25Okapi(tokenized)
             logger.debug("BM25 index built over %d chunks", len(self._chunks))
         except ImportError:
@@ -81,7 +81,10 @@ class HybridRetriever:
     def _bm25_search(self, query: str, k: int) -> list[dict[str, Any]]:
         if self._bm25 is None:
             return []
-        scores = self._bm25.get_scores(query.lower().split())
+        query_tokens = tokenize_for_retrieval(query)
+        if not query_tokens:
+            return []
+        scores = self._bm25.get_scores(query_tokens)
         # Normalise to [0,1]
         max_score = max(scores) if scores.any() else 1.0
         if max_score == 0:
@@ -106,7 +109,7 @@ class HybridRetriever:
         self,
         hits: list[dict[str, Any]],
         k: int,
-        lambda_mult: float = 0.5,
+        lambda_mult: float = 0.8,
     ) -> list[dict[str, Any]]:
         """
         Maximal Marginal Relevance: balance relevance with diversity.

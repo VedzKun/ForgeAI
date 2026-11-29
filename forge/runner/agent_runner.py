@@ -33,9 +33,10 @@ TOOL RESULTS (if any):
 
 INSTRUCTIONS:
 - Answer based ONLY on the context above.
-- If the context does not contain enough information, say so explicitly.
-- Cite sources using: (Source: <document_name>)
-- Maximum response length: {max_tokens} tokens.
+- ALWAYS cite the exact document filename from the [Source: ...] header for factual claims, e.g. (Source: filename).
+- If a question is partially covered in the context, answer the supported parts with citations and clearly state which specific detail is not mentioned in the documents.
+- Only refuse if the request is explicitly out of scope (e.g. legal/medical/personal advice or completely unrelated topics).
+- Keep the final visible answer concise (around {max_tokens} tokens or fewer).
 """
 
 
@@ -59,6 +60,7 @@ class AgentRunner:
         self._retriever: HybridRetriever | None = None
         self._tool_registry = ToolRegistry()
         self._conversation_history: list[dict] = []
+        self._indexed_chunks_count: int = 0
 
     @classmethod
     def from_definition_file(
@@ -81,18 +83,31 @@ class AgentRunner:
 
         # Load documents from the paths recorded in the definition
         all_docs = []
+        csv_paths: list[str] = []
         for doc_path in self._def.document_paths:
             p = Path(doc_path)
+            if not p.exists() and not p.is_absolute():
+                candidate = settings.project_root / p
+                if candidate.exists():
+                    p = candidate
             if p.is_dir():
                 all_docs.extend(load_documents(p))
+                for f in p.glob("*.csv"):
+                    csv_paths.append(str(f))
             elif p.is_file():
                 from forge.retrieval.document_loader import _load_file
                 all_docs.extend(_load_file(p))
+                if p.suffix.lower() == ".csv":
+                    csv_paths.append(str(p))
+
+        if csv_paths and "csv_lookup" in self._def.selected_tools:
+            self._tool_registry.set_csv_path(csv_paths[0])
 
         if not all_docs:
             logger.warning("No documents found for agent '%s'", self._def.name)
             # Create minimal retriever with empty corpus
             self._retriever = None
+            self._indexed_chunks_count = 0
             return
 
         # Chunk and index
@@ -104,6 +119,7 @@ class AgentRunner:
         vector_store = VectorStore(run_id=self._run_id)
         vector_store.index(chunks)
         self._retriever = HybridRetriever(vector_store, chunks)
+        self._indexed_chunks_count = len(chunks)
 
         logger.info(
             "AgentRunner ready: %d chunks indexed, tools=%s",
@@ -111,7 +127,7 @@ class AgentRunner:
             self._def.selected_tools,
         )
 
-    def chat(self, user_message: str) -> str:
+    def chat(self, user_message: str, *, use_history: bool = True) -> str:
         """
         Process a user message and return the agent's response.
         Maintains conversation history.
@@ -130,16 +146,26 @@ class AgentRunner:
             max_tokens=self._def.output_contract.max_response_tokens,
         )
 
-        # 4. Build messages including history (last 6 turns)
-        messages_history = self._conversation_history[-12:]
+        # 4. Include recent conversation turns in prompt for follow-up questions
+        prompt_text = user_message
+        if use_history and self._conversation_history:
+            recent = self._conversation_history[-6:]
+            history_lines = "\n".join(
+                f"{m['role'].capitalize()}: {m['content'][:400]}" for m in recent
+            )
+            prompt_text = (
+                f"CONVERSATION HISTORY:\n{history_lines}\n\n"
+                f"CURRENT QUESTION:\n{user_message}"
+            )
 
-        # 5. Call LLM
+        # 5. Call LLM (allow reasoning-model headroom beyond target answer length)
+        api_max_tokens = max(1600, self._def.output_contract.max_response_tokens * 3)
         response = self._llm.complete(
-            prompt=user_message,
+            prompt=prompt_text,
             system=system,
             stage="agent_chat",
-            max_tokens=self._def.output_contract.max_response_tokens,
-            temperature=0.3,
+            max_tokens=api_max_tokens,
+            temperature=0.2,
         )
 
         answer = response.content
@@ -151,8 +177,8 @@ class AgentRunner:
         return answer
 
     def __call__(self, question: str) -> str:
-        """Make runner callable for use as agent_runner in judge."""
-        return self.chat(question)
+        """Make runner callable for use as agent_runner in judge (stateless per eval case)."""
+        return self.chat(question, use_history=False)
 
     def _retrieve_context(self, query: str) -> str:
         """Retrieve relevant document chunks for a query."""

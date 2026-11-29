@@ -124,8 +124,26 @@ def run_pipeline(
     console.rule("[cyan]Stage 3: Agent Generator[/cyan]")
     generator = AgentGenerator(llm, tool_registry)
 
-    # Build doc sample for generator context
-    doc_sample = "\n---\n".join(c.text[:400] for c in chunks[:8])
+    # Build round-robin doc sample covering all uploaded source files
+    by_source: dict[str, list] = {}
+    for c in chunks:
+        by_source.setdefault(c.metadata.get("source", "?"), []).append(c)
+    sample_chunks = []
+    idx = 0
+    while len(sample_chunks) < 8:
+        added = False
+        for src_chunks in by_source.values():
+            if idx < len(src_chunks):
+                sample_chunks.append(src_chunks[idx])
+                added = True
+                if len(sample_chunks) >= 8:
+                    break
+        if not added:
+            break
+        idx += 1
+    doc_sample = "\n---\n".join(
+        f"[{c.metadata.get('source', '?')}]\n{c.text[:400]}" for c in sample_chunks
+    )
     document_paths = list({c.metadata.get("source_path", "") for c in chunks if c.metadata.get("source_path")})
 
     agent_def = generator.generate(

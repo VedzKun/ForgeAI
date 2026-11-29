@@ -65,6 +65,14 @@ class TestRetryAndFailover:
         second_call_model = mock_api.chat.completions.create.call_args_list[1].kwargs["model"]
         assert second_call_model == "openai/gpt-oss-20b"
 
+        # Next call should skip 120b immediately (parked in _rate_limited_until)
+        mock_api.chat.completions.create.side_effect = [
+            self._make_completion("Direct 20b answer", model="openai/gpt-oss-20b"),
+        ]
+        res2 = client.complete("Second question?", stage="agent_chat")
+        assert res2.content == "Direct 20b answer"
+        assert mock_api.chat.completions.create.call_args_list[2].kwargs["model"] == "openai/gpt-oss-20b"
+
     @patch("forge.llm_client.time.sleep")
     def test_json_mode_drops_response_format_after_empty_failures(self, mock_sleep, monkeypatch):
         from forge.config import settings

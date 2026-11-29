@@ -202,15 +202,14 @@ class LLMClient:
             )
 
         requested_model = model or settings.forge_generator_model
-        # Skip models already marked dead or on active cooldown if a healthy fallback exists
+        # Skip models already marked dead or on active cooldown if a better fallback exists
         if settings.forge_llm_provider == "groq":
             now = time.monotonic()
-            if (
-                requested_model in self._dead_models
-                or self._rate_limited_until.get(requested_model, 0.0) > now
-            ):
+            req_until = self._rate_limited_until.get(requested_model, 0.0)
+            if requested_model in self._dead_models or req_until > now:
                 alt = self._pick_groq_fallback(requested_model, stage, require_json=json_mode)
-                if alt and self._rate_limited_until.get(alt, 0.0) <= now:
+                alt_until = self._rate_limited_until.get(alt, 0.0) if alt else float("inf")
+                if alt and (alt_until <= now or requested_model in self._dead_models or alt_until < req_until):
                     logger.info(
                         "Skipping cooled-down/unavailable model '%s', using '%s'",
                         requested_model,
@@ -292,7 +291,9 @@ class LLMClient:
                             or rate_limit_hits_on_model[curr_model] >= 2
                         )
                         if should_failover:
-                            cooldown = wait_sec if wait_sec > 0 else 60.0
+                            # If TPD/RPD hit, park model for at least 10m so we don't keep poking it every 90s
+                            is_true_daily = "per day" in err_msg or "tpd" in err_msg or "rpd" in err_msg
+                            cooldown = max(wait_sec, 600.0) if is_true_daily else (wait_sec if wait_sec > 0 else 60.0)
                             self._rate_limited_until[curr_model] = time.monotonic() + cooldown
                             fallback = self._pick_groq_fallback(
                                 curr_model, stage, require_json=False

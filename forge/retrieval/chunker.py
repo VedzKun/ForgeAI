@@ -47,9 +47,9 @@ def chunk_documents(
 
 
 def _split_into_sentences(text: str) -> list[str]:
-    """Split text into sentences using a simple regex heuristic."""
-    # Match sentence boundaries: period/!/?  followed by space or newline
-    sentences = re.split(r"(?<=[.!?])\s+", text.strip())
+    """Split text into sentences/paragraphs while preserving coherent blocks."""
+    # Match sentence boundaries or blank-line paragraph breaks (helpful for bulleted policies)
+    sentences = re.split(r"(?<=[.!?])\s+|\n{2,}", text.strip())
     return [s.strip() for s in sentences if s.strip()]
 
 

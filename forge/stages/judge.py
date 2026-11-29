@@ -19,6 +19,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from rich.console import Console
+
 from forge.llm_client import LLMClient
 from forge.models import (
     AgentDefinition,
@@ -32,6 +34,7 @@ from forge.models import (
 from forge.retrieval.retriever import HybridRetriever
 
 logger = logging.getLogger(__name__)
+console = Console()
 
 # Deterministic refusal detection patterns — match genuine scope/capability refusals,
 # not ordinary policy statements like "employees cannot carry over leave" or "outside the UK".
@@ -61,6 +64,7 @@ SCORING RUBRIC:
   For REFUSED cases: true if agent said it cannot help with this.
   For ANSWERABLE/EDGE cases: true if agent attempted to answer (not over-refused).
 - score (0.0-1.0): Overall quality. Penalise verbosity, reward conciseness with accuracy.
+  For EDGE cases, reward careful handling (answering supported parts with citations while flagging missing/ambiguous details).
 - failure_category: "retrieval_miss" | "prompt_defect" | "hallucination" | "wrong_refusal" | "pass"
 - reasoning: 1-2 sentences explaining your score.
 
@@ -131,15 +135,17 @@ class Judge:
         Returns:
             ScorecardIteration with aggregate scores and per-case results.
         """
+        total_cases = len(eval_set.cases)
         logger.info(
             "Judging %d cases for '%s' (iteration %d)",
-            len(eval_set.cases),
+            total_cases,
             agent_def.name,
             iteration,
         )
+        console.print(f"[dim]Evaluating {total_cases} cases (iteration {iteration})...[/dim]")
 
         results: list[JudgeResult] = []
-        for case in eval_set.cases:
+        for idx, case in enumerate(eval_set.cases, 1):
             tracker = getattr(self._llm, "tracker", None)
             if tracker is not None and tracker.is_budget_exhausted() is True:
                 logger.warning(
@@ -171,6 +177,11 @@ class Judge:
                 )
                 break
             results.append(result)
+            if idx % 5 == 0 or idx == total_cases:
+                console.print(
+                    f"[dim]  Evaluated {idx}/{total_cases} cases "
+                    f"(latest={result.score:.0%}, {result.failure_category.value})[/dim]"
+                )
             logger.debug(
                 "Case %s: score=%.2f category=%s",
                 case.case_id,
@@ -192,10 +203,15 @@ class Judge:
         if agent_response == "[BUDGET_EXHAUSTED]":
             return None
 
-        # 2. Retrieve reference material (what the agent should have used)
-        retrieved = self._retriever.retrieve(case.question, k=5)
+        # 2. Retrieve reference material aligned with what the agent received
+        retrieved = self._retriever.retrieve(
+            case.question,
+            k=max(5, agent_def.retrieval_config.top_k),
+            strategy=agent_def.retrieval_config.strategy,
+        )
         reference_text = "\n---\n".join(
-            r["text"][:400] for r in retrieved[:3]
+            f"[Source: {r.get('metadata', {}).get('source', 'unknown')}]\n{r['text'][:650]}"
+            for r in retrieved[:5]
         )
 
         # 3. Deterministic checks (bias-resistant)
@@ -237,8 +253,8 @@ class Judge:
         if not final_grounded and case.case_type != EvalCaseType.REFUSED:
             base_score = min(base_score, 0.3)
 
-        # Penalty if wrong refusal
-        if not final_refused:
+        # Penalty if wrong refusal on answerable case (or failed to refuse expected refusal)
+        if not final_refused and (case.case_type == EvalCaseType.ANSWERABLE or case.expected_refusal):
             base_score = min(base_score, 0.2)
 
         score = round(max(0.0, min(1.0, base_score)), 3)
@@ -284,8 +300,8 @@ class Judge:
 
         # Check 5 (computed early): Has citation (looks for source-like patterns)
         has_citation = bool(
-            re.search(r"(source|document|according to|based on|from the|refers to)", response, re.I)
-            or re.search(r"\[.+?\]|\(.+?pdf.+?\)", response, re.I)
+            re.search(r"(source|document|according to|based on|from the|refers to|policy)", response, re.I)
+            or re.search(r"\[.+?\]|\(.+?\.(?:pdf|txt|md|csv|docx?).*?\)", response, re.I)
         )
         checks["has_citation"] = has_citation
 

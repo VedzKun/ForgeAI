@@ -116,7 +116,9 @@ class CriticOptimizerLoop:
                 break
 
             # Classify failures and select fix
-            dominant_category, failing_details = self._classify_failures(current_scorecard)
+            dominant_category, failing_details = self._classify_failures(
+                current_scorecard, eval_set
+            )
             if dominant_category == FailureCategory.PASS or not failing_details:
                 console.print("[green]✓ No failures remaining. Stopping.[/green]")
                 break
@@ -202,9 +204,11 @@ class CriticOptimizerLoop:
     def _classify_failures(
         self,
         scorecard: ScorecardIteration,
+        eval_set: EvalSet | None = None,
     ) -> tuple[FailureCategory, list[str]]:
         """
-        Find the dominant failure category and return concise failure descriptions.
+        Find the dominant failure category and return rich failure descriptions
+        (including the question text and judge reasoning when available).
         """
         failures = [
             r for r in scorecard.judge_results
@@ -218,12 +222,22 @@ class CriticOptimizerLoop:
         category_counts = Counter(r.failure_category for r in failures)
         dominant = category_counts.most_common(1)[0][0]
 
-        # Include brief judge reasoning so the prompt fixer knows what actually failed
-        failing_details = [
-            f"{r.case_id}: {r.llm_reasoning[:120]}" if r.llm_reasoning else r.case_id
-            for r in failures
-            if r.failure_category == dominant
-        ]
+        questions_by_id = (
+            {c.case_id: c.question for c in eval_set.cases} if eval_set else {}
+        )
+
+        failing_details: list[str] = []
+        for r in failures:
+            if r.failure_category != dominant:
+                continue
+            q = questions_by_id.get(r.case_id, "")
+            reason = r.llm_reasoning[:140] if r.llm_reasoning else ""
+            if q and reason:
+                failing_details.append(f"{r.case_id} (Q: {q[:90]}): {reason}")
+            elif reason:
+                failing_details.append(f"{r.case_id}: {reason}")
+            else:
+                failing_details.append(r.case_id)
 
         return dominant, failing_details
 

@@ -387,21 +387,33 @@ class EvalGenerator:
 
     # ── Corpus and parsing helpers ─────────────────────────────────────────────
 
-    def _build_corpus_for_eval(self, chunks: list[RawDocument], max_chars: int = 5000) -> str:
-        """Build a rich corpus sample covering all source documents."""
-        seen_sources: set[str] = set()
-        sections: list[str] = []
-        total = 0
-
+    def _build_corpus_for_eval(self, chunks: list[RawDocument], max_chars: int = 5500) -> str:
+        """Build a balanced corpus sample round-robin across all source documents."""
+        by_source: dict[str, list[RawDocument]] = {}
         for chunk in chunks:
             source = chunk.metadata.get("source", "?")
-            header = f"\n=== {source} ===\n" if source not in seen_sources else ""
-            seen_sources.add(source)
-            text = header + chunk.text[:600]
-            sections.append(text)
-            total += len(text)
-            if total >= max_chars:
+            by_source.setdefault(source, []).append(chunk)
+
+        sections: list[str] = []
+        seen_sources: set[str] = set()
+        total = 0
+        idx = 0
+
+        while total < max_chars:
+            added = False
+            for source, src_chunks in by_source.items():
+                if idx < len(src_chunks):
+                    header = f"\n=== {source} ===\n" if source not in seen_sources else ""
+                    seen_sources.add(source)
+                    text = header + src_chunks[idx].text[:550]
+                    sections.append(text)
+                    total += len(text)
+                    added = True
+                    if total >= max_chars:
+                        break
+            if not added:
                 break
+            idx += 1
 
         return "\n".join(sections)
 

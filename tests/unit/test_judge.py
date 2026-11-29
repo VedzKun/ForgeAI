@@ -86,6 +86,17 @@ class TestDeterministicChecks:
         checks = self.judge._deterministic_checks(case, response)
         assert checks["has_citation"] is True
 
+    def test_txt_parenthetical_citation_detected(self):
+        case = EvalCase(
+            case_id="a2_txt",
+            case_type=EvalCaseType.ANSWERABLE,
+            question="Leave policy?",
+            expected_answer="25 days",
+        )
+        response = "Employees receive 25 days paid time off per year (hr_policy.txt)."
+        checks = self.judge._deterministic_checks(case, response)
+        assert checks["has_citation"] is True
+
     def test_no_citation_detected(self):
         case = EvalCase(
             case_id="a3",

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -21,24 +23,54 @@ logger = logging.getLogger(__name__)
 
 EMBEDDING_MODEL = "all-MiniLM-L6-v2"
 
+_STOPWORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "been", "by", "can", "could",
+    "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if",
+    "in", "is", "it", "its", "may", "me", "my", "of", "on", "or", "our", "should",
+    "that", "the", "their", "them", "there", "these", "they", "this", "to", "us",
+    "was", "we", "were", "what", "when", "where", "which", "who", "will", "with",
+    "would", "you", "your",
+})
+
+
+def tokenize_for_retrieval(text: str) -> list[str]:
+    """Lowercase alphanumeric tokenizer that removes stopwords cleanly."""
+    tokens = re.findall(r"[a-z0-9]+", text.lower())
+    filtered = [t for t in tokens if t not in _STOPWORDS and len(t) > 1]
+    return filtered if filtered else tokens
+
 
 class FastDeterministicEmbedding(EmbeddingFunction[Documents]):
     """
     Zero-network, deterministic embedding function.
-    Guarantees instant embedding in air-gapped or sandboxed environments,
-    while maintaining term frequency semantic similarity.
+    Combines stopword-filtered word hashes and 4-char subword n-grams with
+    log-TF damping for strong offline semantic + morphological matching.
     """
 
-    def __init__(self, dim: int = 128) -> None:
+    def __init__(self, dim: int = 512) -> None:
         self.dim = dim
+
+    def _hash_feature(self, feature: str) -> int:
+        return int(hashlib.md5(feature.encode("utf-8")).hexdigest(), 16) % self.dim
 
     def __call__(self, input: Documents) -> Embeddings:
         embeddings = []
         for text in input:
             vec = np.zeros(self.dim, dtype=np.float32)
-            for w in text.lower().split():
-                h = int(hashlib.md5(w.encode("utf-8")).hexdigest(), 16) % self.dim
-                vec[h] += 1.0
+            tokens = tokenize_for_retrieval(text)
+            counts: dict[str, float] = {}
+            for w in tokens:
+                counts[w] = counts.get(w, 0.0) + 1.0
+                # Add 4-char subword n-grams so inflections (leave/leaves, reimburse/reimbursement) match
+                if len(w) >= 5:
+                    for i in range(len(w) - 3):
+                        sub = f"~{w[i:i + 4]}"
+                        counts[sub] = counts.get(sub, 0.0) + 0.4
+
+            for feat, raw_tf in counts.items():
+                weight = 1.0 + math.log(raw_tf) if raw_tf >= 1.0 else raw_tf
+                vec[self._hash_feature(feat)] += weight
+
             norm = np.linalg.norm(vec)
             if norm > 0:
                 vec /= norm
@@ -76,11 +108,14 @@ class VectorStore:
         # Use FastDeterministicEmbedding for reliable, instant, offline retrieval
         return FastDeterministicEmbedding()
 
+    def _collection_name(self) -> str:
+        return f"forge_v2_{self.run_id[:20]}"
+
     def _get_or_create_collection(self) -> Any:
         if self._collection is None:
             client = self._get_client()
             ef = self._get_embedding_fn()
-            collection_name = f"forge_{self.run_id[:20]}"
+            collection_name = self._collection_name()
             if ef:
                 self._collection = client.get_or_create_collection(
                     name=collection_name,
@@ -105,14 +140,29 @@ class VectorStore:
             for c in chunks
         ]
 
-        # Chroma handles duplicate IDs gracefully with upsert
+        # Chroma handles duplicate IDs gracefully with upsert; recreate if dim changed
         batch_size = 100
-        for i in range(0, len(chunks), batch_size):
-            collection.upsert(
-                documents=documents[i : i + batch_size],
-                ids=ids[i : i + batch_size],
-                metadatas=metadatas[i : i + batch_size],
-            )
+        try:
+            for i in range(0, len(chunks), batch_size):
+                collection.upsert(
+                    documents=documents[i : i + batch_size],
+                    ids=ids[i : i + batch_size],
+                    metadatas=metadatas[i : i + batch_size],
+                )
+        except Exception as exc:
+            if "dimension" in str(exc).lower():
+                logger.warning("Re-creating collection due to embedding dimension mismatch.")
+                self.delete_collection()
+                self._collection = None
+                collection = self._get_or_create_collection()
+                for i in range(0, len(chunks), batch_size):
+                    collection.upsert(
+                        documents=documents[i : i + batch_size],
+                        ids=ids[i : i + batch_size],
+                        metadatas=metadatas[i : i + batch_size],
+                    )
+            else:
+                raise
 
         logger.info("Indexed %d chunks into collection '%s'", len(chunks), collection.name)
 
@@ -148,7 +198,6 @@ class VectorStore:
         """Clean up the collection (useful after a run)."""
         try:
             client = self._get_client()
-            collection_name = f"forge_{self.run_id[:20]}"
-            client.delete_collection(collection_name)
+            client.delete_collection(self._collection_name())
         except Exception as exc:
             logger.debug("Could not delete collection: %s", exc)

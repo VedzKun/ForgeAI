@@ -157,17 +157,17 @@ class AgentGenerator:
         description = data.get("agent_description", requirements.scope)
         system_prompt = data.get("system_prompt", self._fallback_prompt(requirements))
 
-        # Retrieval config
+        # Retrieval config (ensure sufficient baseline recall)
         retrieval = RetrievalConfig(
             chunk_size=int(data.get("chunk_size", 512)),
             chunk_overlap=64,
-            top_k=int(data.get("top_k", 5)),
+            top_k=max(5, int(data.get("top_k", 5))),
             strategy=data.get("retrieval_strategy", "hybrid"),
         )
 
         # Output contract
         contract = OutputContract(
-            max_response_tokens=int(data.get("max_response_tokens", 500)),
+            max_response_tokens=max(450, int(data.get("max_response_tokens", 500))),
             must_cite_sources=bool(data.get("must_cite_sources", True)),
             refuse_out_of_scope=True,
             response_format=data.get("response_format", "markdown"),
@@ -231,10 +231,10 @@ FAILING CASES:
 {chr(10).join(f'- {c}' for c in failing_cases[:5])}
 
 Apply a targeted fix to address the failure category. Rules:
-- retrieval_miss: Improve instructions to request more context, use broader search terms
-- prompt_defect: Fix unclear or missing instructions for the failing topic
-- hallucination: Strengthen grounding requirement; add explicit "only use provided context"
-- wrong_refusal: Expand must-answer scope to include the refused topic
+- retrieval_miss: Make the agent thoroughly inspect and synthesize ALL provided context chunks (including numbers, caps, exceptions, and dates) and avoid omitting details from secondary chunks.
+- prompt_defect: Clarify formatting, mandatory source citations (Source: filename), tone, and instructions for the failing topic; for partial/ambiguous questions, answer supported parts and note gaps.
+- hallucination: Strictly forbid stating any number, rule, or fact not explicitly in the retrieved context; require (Source: filename) on every claim.
+- wrong_refusal: Clarify the allowed scope so the agent answers all policy/document questions supported by context and only refuses truly out-of-scope requests.
 
 Output ONLY valid JSON:
 {{
@@ -248,12 +248,16 @@ Output ONLY valid JSON:
             system="You are a precise system prompt editor. Output only valid JSON.",
             stage=f"fix_iteration_{iteration}",
             json_mode=True,
-            max_tokens=2000,
+            max_tokens=2500,
             temperature=0.2,
         )
 
         try:
-            fix_data = json.loads(response.content)
+            content = response.content.strip()
+            if content.startswith("```"):
+                import re
+                content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content).strip()
+            fix_data = json.loads(content)
         except json.JSONDecodeError:
             logger.warning("Fix JSON parse failed; returning original prompt")
             return agent_def, "No change applied (parse error)", "Parse error"
@@ -262,8 +266,28 @@ Output ONLY valid JSON:
         updated.system_prompt = fix_data.get("updated_system_prompt", agent_def.system_prompt)
         updated.version = agent_def.version + 1
 
+        # Tune retrieval & output contract alongside prompt edits
+        config_notes: list[str] = []
+        if failure_category == "retrieval_miss":
+            new_k = min(8, updated.retrieval_config.top_k + 2)
+            if new_k > updated.retrieval_config.top_k:
+                updated.retrieval_config.top_k = new_k
+                config_notes.append(f"top_k -> {new_k}")
+            if updated.retrieval_config.strategy != "hybrid":
+                updated.retrieval_config.strategy = "hybrid"
+                config_notes.append("strategy -> hybrid")
+        elif failure_category in ("prompt_defect", "hallucination"):
+            updated.output_contract.must_cite_sources = True
+            if updated.output_contract.max_response_tokens < 600:
+                updated.output_contract.max_response_tokens = 600
+                config_notes.append("max_response_tokens -> 600")
+
+        desc = fix_data.get("change_description", "System prompt updated")
+        if config_notes:
+            desc = f"{desc} ({', '.join(config_notes)})"
+
         return (
             updated,
-            fix_data.get("change_description", "System prompt updated"),
+            desc,
             fix_data.get("change_rationale", "Addresses failing test cases"),
         )
