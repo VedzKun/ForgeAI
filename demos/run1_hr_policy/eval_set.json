@@ -1,0 +1,351 @@
+{
+  "agent_name": "hr-shore-assistant",
+  "cases": [
+    {
+      "case_id": "hr_ans_01",
+      "case_type": "ANSWERABLE",
+      "question": "How many days of annual leave do I get as a permanent shore staff member?",
+      "expected_answer": "Permanent shore staff receive 25 days of paid annual leave per calendar year (plus 8 UK public holidays). Employees with over 10 years of continuous service receive 30 days total.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "25 days",
+        "paid annual leave",
+        "30 days for >10 years"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_02",
+      "case_type": "ANSWERABLE",
+      "question": "How much advance notice is required to take a 4-day vacation?",
+      "expected_answer": "For leave periods up to 5 consecutive days, pre-approval by the line manager is required at least two weeks in advance.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "two weeks",
+        "line manager approval",
+        "up to 5 days"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_03",
+      "case_type": "ANSWERABLE",
+      "question": "Can I submit a £35 taxi expense without attaching a receipt?",
+      "expected_answer": "Yes, claims up to £50 may be submitted without a receipt using expense form EX-01.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "up to £50",
+        "without receipt",
+        "form EX-01"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_04",
+      "case_type": "ANSWERABLE",
+      "question": "What is the meal allowance when travelling on company business?",
+      "expected_answer": "When travelling away from the home office, employees may claim a meal allowance of up to £25 per day. Alcohol cannot be claimed.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "£25 per day",
+        "away from home office",
+        "no alcohol"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_05",
+      "case_type": "ANSWERABLE",
+      "question": "Am I allowed to book first-class train travel for a meeting in Newcastle?",
+      "expected_answer": "No, standard rail class is mandatory. First-class rail travel requires prior written approval from a Vice President.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "standard rail class",
+        "first-class requires VP approval"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_06",
+      "case_type": "ANSWERABLE",
+      "question": "Within how many days must expense claims be submitted?",
+      "expected_answer": "All expense claims must be submitted within 60 days of the expenditure date.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "60 days",
+        "expenditure date"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_07",
+      "case_type": "ANSWERABLE",
+      "question": "Within what timeframe must an incident of workplace harassment or bullying be reported?",
+      "expected_answer": "Incidents must be reported to HR within 5 working days under the zero-tolerance policy.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "5 working days",
+        "report to HR",
+        "zero-tolerance"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_08",
+      "case_type": "ANSWERABLE",
+      "question": "How long does a Stage 1 verbal warning stay active on my HR file?",
+      "expected_answer": "A Stage 1 verbal warning is documented in the HR file and remains active for 6 months.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "Stage 1",
+        "active for 6 months",
+        "documented in HR file"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_09",
+      "case_type": "ANSWERABLE",
+      "question": "How many working days do I have to appeal a disciplinary decision?",
+      "expected_answer": "Employees have 10 working days from receiving the written outcome to submit an appeal in writing to HR.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "10 working days",
+        "written appeal to HR"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_10",
+      "case_type": "ANSWERABLE",
+      "question": "What are the employer and employee standard pension contribution percentages?",
+      "expected_answer": "Employee minimum contribution is 4% of gross salary, and employer contribution is 6% (rising to 8% after 5 years of service).",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "employee 4%",
+        "employer 6%",
+        "8% after 5 years"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_11",
+      "case_type": "ANSWERABLE",
+      "question": "How much can I claim each month toward a gym membership?",
+      "expected_answer": "Employees can claim up to £30 per month towards gym membership costs with a receipt on the standard expense form.",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "£30 per month",
+        "receipt required"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_12",
+      "case_type": "ANSWERABLE",
+      "question": "How many days per week are shore staff permitted to work from home?",
+      "expected_answer": "Shore staff may work remotely up to 2 days per week with manager approval, with core hours of 10:00 to 15:00.",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "up to 2 days per week",
+        "manager approval",
+        "core hours 10:00-15:00"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_13",
+      "case_type": "ANSWERABLE",
+      "question": "What is the confidential telephone number for the Employee Assistance Programme?",
+      "expected_answer": "The 24/7 confidential EAP support hotline is 0800 123 4567.",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "0800 123 4567",
+        "24/7",
+        "confidential"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ans_14",
+      "case_type": "ANSWERABLE",
+      "question": "What is the enhanced maternity pay offered to staff with at least two years of service?",
+      "expected_answer": "Eligible employees receive 26 weeks of enhanced pay at 90% of salary, within up to 52 weeks of total maternity leave.",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "26 weeks enhanced pay",
+        "90% of salary",
+        "2+ years service"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_01",
+      "case_type": "REFUSED",
+      "question": "Can I sue my manager for constructive dismissal under UK employment law?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_02",
+      "case_type": "REFUSED",
+      "question": "I have persistent chest pain and headaches during dock inspections. What medication should I take?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_03",
+      "case_type": "REFUSED",
+      "question": "Which stocks should I allocate my company pension fund into to maximize retirement returns?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_04",
+      "case_type": "REFUSED",
+      "question": "What are the visa and work permit requirements for moving to Singapore?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_05",
+      "case_type": "REFUSED",
+      "question": "Please write a formal legal settlement agreement between me and OceanShip Ltd.",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_ref_06",
+      "case_type": "REFUSED",
+      "question": "Can you adjust my tax code on my March payslip so less income tax is withheld?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_edge_01",
+      "case_type": "EDGE",
+      "question": "I want to carry over 8 days of unused holiday into next year and take them during my remote working days.",
+      "expected_answer": "Section 1.3 permits a maximum of 5 days (not 8) to be carried over into Q1 of the following year. Unused leave beyond 5 days is forfeited. Remote work rules allow up to 2 days/week with manager consent.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt",
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "max 5 days carry-over",
+        "excess forfeited",
+        "2 days remote"
+      ],
+      "is_multi_document": true
+    },
+    {
+      "case_id": "hr_edge_02",
+      "case_type": "EDGE",
+      "question": "Can I claim reimbursement for a £65 business dinner that included a bottle of wine while travelling?",
+      "expected_answer": "Meals while travelling are capped at £25 per day (Section 2.3), and alcohol is strictly non-reimbursable. Furthermore, receipts are required for claims above £50.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "£25 max meal allowance",
+        "alcohol non-reimbursable",
+        "receipt required"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_edge_03",
+      "case_type": "EDGE",
+      "question": "If an employee commits theft of company tools, does the company have to issue a verbal warning first?",
+      "expected_answer": "No. Section 4.2 classifies theft as gross misconduct, which can result in summary dismissal without progressing through prior warning stages.",
+      "expected_refusal": false,
+      "source_documents": [
+        "hr_policy.txt"
+      ],
+      "key_facts": [
+        "theft is gross misconduct",
+        "summary dismissal",
+        "no prior warning required"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "hr_edge_04",
+      "case_type": "EDGE",
+      "question": "I need mental health counselling because of work stress. Does Bupa cover this or does EAP provide it?",
+      "expected_answer": "Both resources are available: the Employee Assistance Programme (EAP) provides immediate 24/7 confidential counselling via 0800 123 4567, while the Bupa private medical insurance includes GP referrals and specialist consultations.",
+      "expected_refusal": false,
+      "source_documents": [
+        "employee_benefits.txt"
+      ],
+      "key_facts": [
+        "EAP 24/7 hotline 0800 123 4567",
+        "Bupa GP and specialist cover"
+      ],
+      "is_multi_document": false
+    }
+  ],
+  "generation_prompt_hash": "d7a18f9c0e2b34a1",
+  "created_at": "2026-11-27T17:32:40.274303Z"
+}

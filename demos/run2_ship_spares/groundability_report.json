@@ -1,0 +1,47 @@
+{
+  "verdict": "PROCEED",
+  "overall_coverage_score": 0.96,
+  "topic_coverages": [
+    {
+      "topic": "Part number and description search",
+      "is_grounded": true,
+      "evidence": "CSV catalogue contains 30 distinct SKUs including ENG-001 through ELEC-005 with explicit part numbers.",
+      "gap_description": ""
+    },
+    {
+      "topic": "Unit pricing in GBP and stock quantities",
+      "is_grounded": true,
+      "evidence": "CSV contains unit_price_gbp and stock_quantity columns for every part.",
+      "gap_description": ""
+    },
+    {
+      "topic": "Supplier lead times and express delivery options",
+      "is_grounded": true,
+      "evidence": "CSV lead_time_days column plus Supplier Terms covering 7-14 day standard and 48hr express delivery (+25%).",
+      "gap_description": ""
+    },
+    {
+      "topic": "Order cost calculation with volume discount tiers",
+      "is_grounded": true,
+      "evidence": "Supplier Terms lists volume discounts: 5% (£1k-£4999), 10% (£5k-£9999), 15% (£10k+).",
+      "gap_description": ""
+    },
+    {
+      "topic": "Supplier return policies and warranty terms",
+      "is_grounded": true,
+      "evidence": "Supplier Terms defines 30-day return policy (15% restocking fee), no returns on electrical, and 12-mo mechanical warranty.",
+      "gap_description": ""
+    },
+    {
+      "topic": "Minimum order values and freight surcharges",
+      "is_grounded": true,
+      "evidence": "Supplier Terms specifies £150 minimum order value, free delivery over £2,000.",
+      "gap_description": ""
+    }
+  ],
+  "gaps": [],
+  "recommendations": [
+    "Ensure users are notified that quoted delivery times are working days from confirmation."
+  ],
+  "created_at": "2026-11-27T17:32:40.280902Z"
+}

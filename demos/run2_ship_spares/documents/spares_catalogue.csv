@@ -1,0 +1,31 @@
+part_number,description,category,unit_price_gbp,stock_quantity,supplier,lead_time_days
+ENG-001,Main engine bearing set,Engine,450.00,12,MarineSupply Ltd,7
+ENG-002,Crankshaft seal kit,Engine,185.00,8,MarineSupply Ltd,7
+ENG-003,Oil filter assembly,Engine,45.00,50,QuickShip Marine,2
+ENG-004,Fuel injector nozzle,Engine,320.00,6,MarineSupply Ltd,10
+ENG-005,Exhaust gasket set,Engine,95.00,15,MarineSupply Ltd,7
+ENG-006,Fresh water pump impeller,Engine,65.00,20,QuickShip Marine,3
+ENG-007,Air filter element,Engine,30.00,100,QuickShip Marine,1
+ENG-008,Engine mounting rubber,Engine,120.00,10,MarineSupply Ltd,5
+NAV-001,GPS antenna unit,Navigation,285.00,3,TechMarine Co,14
+NAV-002,VHF radio handset,Navigation,210.00,5,TechMarine Co,10
+NAV-003,Radar reflector passive,Navigation,55.00,25,MarineSupply Ltd,3
+NAV-004,Chart plotter display 9-inch,Navigation,1250.00,2,TechMarine Co,21
+NAV-005,AIS transponder class B,Navigation,850.00,4,TechMarine Co,14
+NAV-006,Compass liquid filled 100mm,Navigation,75.00,10,MarineSupply Ltd,5
+SAF-001,Life raft hydrostatic release,Safety,95.00,20,SafetyFirst Marine,3
+SAF-002,EPIRB battery pack,Safety,180.00,8,SafetyFirst Marine,5
+SAF-003,Fire extinguisher CO2 5kg,Safety,85.00,30,SafetyFirst Marine,2
+SAF-004,Flare kit SOLAS,Safety,145.00,15,SafetyFirst Marine,4
+SAF-005,Immersion suit adult L,Safety,420.00,6,SafetyFirst Marine,7
+SAF-006,Smoke signal orange,Safety,35.00,40,SafetyFirst Marine,2
+DECK-001,Mooring rope 20m 20mm,Deck,120.00,25,MarineSupply Ltd,3
+DECK-002,Rubber fender 400mm,Deck,65.00,40,MarineSupply Ltd,3
+DECK-003,Stainless cleat 200mm,Deck,28.00,60,MarineSupply Ltd,2
+DECK-004,Anchor chain 10m 10mm,Deck,195.00,10,MarineSupply Ltd,5
+DECK-005,Windlass electric 1000W,Deck,2800.00,1,MarineSupply Ltd,28
+ELEC-001,Circuit breaker 32A,Electrical,22.00,80,TechMarine Co,2
+ELEC-002,Marine battery 100Ah,Electrical,280.00,8,TechMarine Co,5
+ELEC-003,Shore power connector 32A,Electrical,145.00,12,TechMarine Co,7
+ELEC-004,Bilge pump 1000GPH,Electrical,110.00,15,MarineSupply Ltd,4
+ELEC-005,LED navigation light set,Electrical,320.00,7,TechMarine Co,5

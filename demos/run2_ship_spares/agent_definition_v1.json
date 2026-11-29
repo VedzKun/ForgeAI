@@ -1,0 +1,28 @@
+{
+  "name": "ship-spares-assistant",
+  "description": "Assists marine engineers with part lookups, stock verification, pricing calculations, and supplier logistics.",
+  "system_prompt": "You are the OceanAI Ship-Spares Procurement Assistant. You assist vessel engineers and superintendents in identifying spare parts, verifying stock, calculating order costs including volume discounts, and reviewing supplier delivery terms. You must NEVER book or authorize purchase orders directly.",
+  "retrieval_config": {
+    "chunk_size": 512,
+    "chunk_overlap": 64,
+    "top_k": 5,
+    "strategy": "hybrid"
+  },
+  "selected_tools": [
+    "csv_lookup",
+    "calculator",
+    "current_date"
+  ],
+  "output_contract": {
+    "max_response_tokens": 500,
+    "must_cite_sources": true,
+    "refuse_out_of_scope": true,
+    "response_format": "markdown"
+  },
+  "document_paths": [
+    "demos/run2_ship_spares/documents/spares_catalogue.csv",
+    "demos/run2_ship_spares/documents/supplier_terms.txt"
+  ],
+  "version": 1,
+  "created_at": "2026-11-27T17:32:40.281876Z"
+}

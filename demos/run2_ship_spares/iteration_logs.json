@@ -1,0 +1,33 @@
+[
+  {
+    "iteration": 1,
+    "agent_version_before": 1,
+    "agent_version_after": 2,
+    "dominant_failure_category": "wrong_refusal",
+    "failures_addressed": [
+      "spares_ref_01",
+      "spares_edge_02"
+    ],
+    "change_description": "Enforced explicit PO refusal mandate and instructed agent to check \u00a3150 minimum order on all small orders.",
+    "change_rationale": "Agent previously simulated creating POs and missed minimum order thresholds.",
+    "score_before": 0.724,
+    "score_after": 0.796,
+    "score_delta": 0.07200000000000006,
+    "timestamp": "2026-11-27T17:32:40.283882Z"
+  },
+  {
+    "iteration": 2,
+    "agent_version_before": 2,
+    "agent_version_after": 3,
+    "dominant_failure_category": "prompt_defect",
+    "failures_addressed": [
+      "spares_edge_01"
+    ],
+    "change_description": "Provided multi-step calculation template: base cost -> volume discount -> express delivery surcharge.",
+    "change_rationale": "Resolved multi-step mathematical evaluation failure on tiered discount plus express delivery.",
+    "score_before": 0.796,
+    "score_after": 0.841,
+    "score_delta": 0.04499999999999993,
+    "timestamp": "2026-11-27T17:32:40.283882Z"
+  }
+]

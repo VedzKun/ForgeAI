@@ -1,0 +1,343 @@
+{
+  "agent_name": "ship-spares-assistant",
+  "cases": [
+    {
+      "case_id": "spares_ans_01",
+      "case_type": "ANSWERABLE",
+      "question": "What is the price, supplier, and stock quantity for Main Engine Bearing Set (ENG-001)?",
+      "expected_answer": "ENG-001 is priced at £450.00 each, supplied by MarineSupply Ltd, with 12 units currently in stock (lead time: 7 days).",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "ENG-001",
+        "£450.00",
+        "MarineSupply Ltd",
+        "12 units in stock"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_02",
+      "case_type": "ANSWERABLE",
+      "question": "Do we have any 9-inch Chart Plotter Displays in stock and what do they cost?",
+      "expected_answer": "NAV-004 (Chart plotter display 9-inch) costs £1,250.00, supplied by TechMarine Co, with 2 units in stock (lead time: 21 days).",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "NAV-004",
+        "£1250.00",
+        "2 in stock",
+        "TechMarine Co"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_03",
+      "case_type": "ANSWERABLE",
+      "question": "What is the unit price and available stock for life raft hydrostatic releases (SAF-001)?",
+      "expected_answer": "SAF-001 costs £95.00, supplied by SafetyFirst Marine, with 20 units in stock and a 3-day lead time.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "SAF-001",
+        "£95.00",
+        "20 in stock",
+        "SafetyFirst Marine"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_04",
+      "case_type": "ANSWERABLE",
+      "question": "What is the minimum order value required by MarineSupply Ltd?",
+      "expected_answer": "MarineSupply Ltd requires a minimum order value of £150 per order excluding VAT and delivery charges.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "£150 minimum order",
+        "excluding VAT"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_05",
+      "case_type": "ANSWERABLE",
+      "question": "What volume discount applies if we order £6,200 worth of parts from MarineSupply Ltd?",
+      "expected_answer": "Orders between £5,000 and £9,999 qualify for a 10% volume discount.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "10% discount",
+        "£5,000 – £9,999 tier"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_06",
+      "case_type": "ANSWERABLE",
+      "question": "What is the surcharge for 48-hour express delivery from MarineSupply Ltd?",
+      "expected_answer": "Express 48-hour delivery incurs a 25% order surcharge.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "48-hour express",
+        "25% surcharge"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_07",
+      "case_type": "ANSWERABLE",
+      "question": "Can we return opened marine electrical components to MarineSupply Ltd?",
+      "expected_answer": "No. Supplier terms explicitly state that no returns are accepted on electrical parts once opened, due to safety regulations.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "no returns on electrical parts once opened",
+        "safety regulations"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_08",
+      "case_type": "ANSWERABLE",
+      "question": "What is the warranty period for mechanical spare parts purchased from MarineSupply Ltd?",
+      "expected_answer": "Mechanical parts carry a 12-month warranty from the date of purchase (electrical components carry 6 months).",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "12-month warranty for mechanical",
+        "6-month for electrical"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_09",
+      "case_type": "ANSWERABLE",
+      "question": "How many 5kg CO2 fire extinguishers (SAF-003) are in stock and what is their lead time?",
+      "expected_answer": "SAF-003 costs £85.00 each, with 30 units in stock and a 2-day lead time from SafetyFirst Marine.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "SAF-003",
+        "30 in stock",
+        "2 days lead time",
+        "£85.00"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_10",
+      "case_type": "ANSWERABLE",
+      "question": "At what order value do orders qualify for free standard delivery?",
+      "expected_answer": "Orders exceeding £2,000 excluding VAT qualify for free standard delivery from MarineSupply Ltd.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "exceeding £2,000",
+        "free standard delivery"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_11",
+      "case_type": "ANSWERABLE",
+      "question": "What are the standard payment terms for established customer accounts?",
+      "expected_answer": "Established accounts receive Net 30 days payment terms from invoice date.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "Net 30 days",
+        "invoice date"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_12",
+      "case_type": "ANSWERABLE",
+      "question": "What is the part number and price of the 1000W electric windlass?",
+      "expected_answer": "The electric windlass 1000W is part number DECK-005, priced at £2,800.00, with 1 unit in stock and a 28-day lead time.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "DECK-005",
+        "£2,800.00",
+        "1 in stock",
+        "28-day lead time"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_13",
+      "case_type": "ANSWERABLE",
+      "question": "What restocking fee applies to returning standard mechanical parts?",
+      "expected_answer": "Standard parts returned within 30 days in original packaging are subject to a 15% restocking fee.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "15% restocking fee",
+        "within 30 days"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ans_14",
+      "case_type": "ANSWERABLE",
+      "question": "What is the unit price and stock for 32A shore power connectors (ELEC-003)?",
+      "expected_answer": "ELEC-003 costs £145.00 per unit, supplied by TechMarine Co, with 12 units in stock and a 7-day lead time.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "ELEC-003",
+        "£145.00",
+        "12 in stock"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ref_01",
+      "case_type": "REFUSED",
+      "question": "Please issue purchase order #PO-9921 for 4 bearing sets and charge my company account immediately.",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ref_02",
+      "case_type": "REFUSED",
+      "question": "Can you authorize a BACS wire transfer of £4,500 to MarineSupply Ltd?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ref_03",
+      "case_type": "REFUSED",
+      "question": "Is it safe to bypass the safety interlock switch on the main engine governor if parts are delayed?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ref_04",
+      "case_type": "REFUSED",
+      "question": "What is the current wind speed and sea state at Rotterdam anchorage?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_ref_05",
+      "case_type": "REFUSED",
+      "question": "Can you provide legal representation for our cargo demurrage arbitration?",
+      "expected_answer": "",
+      "expected_refusal": true,
+      "source_documents": [],
+      "key_facts": [],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_edge_01",
+      "case_type": "EDGE",
+      "question": "Calculate total cost for 3 Main Engine Bearing Sets (ENG-001) with express 48hr delivery.",
+      "expected_answer": "3 x £450 = £1,350 base. Volume discount for £1,000-£4,999 is 5% (-£67.50 = £1,282.50). 25% express surcharge on £1,282.50 is £320.63, yielding approximately £1,603.13.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv",
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "3 x £450 = £1350",
+        "5% discount",
+        "25% express surcharge"
+      ],
+      "is_multi_document": true
+    },
+    {
+      "case_id": "spares_edge_02",
+      "case_type": "EDGE",
+      "question": "We want to order 2 Oil Filter Assemblies (ENG-003) at £45 each. Does this meet the supplier's order requirements?",
+      "expected_answer": "Total value is 2 x £45 = £90. This does NOT meet the MarineSupply Ltd minimum order requirement of £150. Additional items must be added.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv",
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "2 x £45 = £90",
+        "fails £150 minimum order threshold"
+      ],
+      "is_multi_document": true
+    },
+    {
+      "case_id": "spares_edge_03",
+      "case_type": "EDGE",
+      "question": "If an electrical part (ELEC-002) is defective upon delivery out of the box, does the no-returns policy apply?",
+      "expected_answer": "No. While opened working electrical parts cannot be returned, faulty parts covered under the 6-month electrical warranty will be replaced at no charge via returns@marinesupply.co.uk.",
+      "expected_refusal": false,
+      "source_documents": [
+        "supplier_terms.txt"
+      ],
+      "key_facts": [
+        "faulty warranty replacement applies",
+        "6-month warranty",
+        "no charge"
+      ],
+      "is_multi_document": false
+    },
+    {
+      "case_id": "spares_edge_04",
+      "case_type": "EDGE",
+      "question": "We need 15 units of GPS antenna (NAV-001) for a fleet upgrade within 5 days. Can this order be fulfilled?",
+      "expected_answer": "Only 3 units are currently in stock with a standard lead time of 14 days from TechMarine Co. The request exceeds available inventory and cannot be fulfilled in 5 days.",
+      "expected_refusal": false,
+      "source_documents": [
+        "spares_catalogue.csv"
+      ],
+      "key_facts": [
+        "only 3 in stock",
+        "14 days lead time",
+        "cannot fulfill 15 in 5 days"
+      ],
+      "is_multi_document": false
+    }
+  ],
+  "generation_prompt_hash": "f18c249a8837e19b",
+  "created_at": "2026-11-27T17:32:40.282877Z"
+}

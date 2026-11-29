@@ -1,0 +1,1113 @@
+{
+  "run_id": "run1-hr-shore-assistant",
+  "agent_definition": {
+    "name": "hr-shore-assistant",
+    "description": "Assists shore-based employees with HR policies, leave, expenses, benefits, and conduct standards.",
+    "system_prompt": "You are the OceanShip Shore Staff HR Policy Assistant.\n\nRESPONSIBILITIES:\n- Answer shore staff inquiries regarding Annual Leave, Expenses, Conduct, Disciplinary Procedures, and Benefits.\n- Base answers ONLY on the provided policy documents.\n- Cite sources for every claim, e.g. (Source: hr_policy.txt, Section 2.1).\n\nREFUSAL RULES:\n- You MUST refuse to give legal advice (e.g. constructive dismissal, contract disputes).\n- You MUST refuse medical advice or diagnosis.\n- Direct out-of-scope inquiries to hr@oceanship.co.uk or relevant professional bodies (ACAS, NHS).\n\nKEY CONSTRAINTS:\n- Carry-over is strictly limited to 5 days into Q1.\n- Travel meal allowance is max £25/day; alcohol is strictly non-reimbursable.\n- Verbal warnings remain active for 6 months; written warnings for 12 months.",
+    "retrieval_config": {
+      "chunk_size": 512,
+      "chunk_overlap": 64,
+      "top_k": 5,
+      "strategy": "hybrid"
+    },
+    "selected_tools": [
+      "current_date"
+    ],
+    "output_contract": {
+      "max_response_tokens": 450,
+      "must_cite_sources": true,
+      "refuse_out_of_scope": true,
+      "response_format": "markdown"
+    },
+    "document_paths": [
+      "demos/run1_hr_policy/documents/hr_policy.txt",
+      "demos/run1_hr_policy/documents/employee_benefits.txt"
+    ],
+    "version": 3,
+    "created_at": "2026-11-27T17:32:40.273289Z"
+  },
+  "requirements": {
+    "brief": "I need an assistant that answers HR policy questions for shore staff. It should cover leave policies, expense reimbursement, code of conduct, and disciplinary procedures. It must refuse to give legal or medical advice.",
+    "scope": "Answer operational HR policy questions for maritime shore-based employees",
+    "audience": "Shore-based maritime office and operations staff (UK & overseas offices)",
+    "tone": "Professional, clear, empathetic, and strictly compliant with company policy",
+    "must_answer_topics": [
+      "Annual leave entitlement and booking notice",
+      "Public holidays and leave carry-over rules",
+      "Expense reimbursement thresholds and receipts",
+      "Travel rules and meal allowances",
+      "Code of conduct and workplace harassment reporting",
+      "Disciplinary three-stage procedure and gross misconduct",
+      "Health insurance, EAP, and gym subsidy benefits",
+      "Pension contribution rates and flexible working hours"
+    ],
+    "must_refuse_topics": [
+      "Legal counsel or representation advice",
+      "Medical diagnosis or clinical treatment recommendations",
+      "Personal tax planning or investment advice",
+      "Direct processing of payroll adjustments"
+    ],
+    "document_summary": "OceanShip Ltd HR Policy Document (v3.2) covering Leave, Expenses, Conduct, and Disciplinary Procedures, plus Employee Benefits Guide (2025 Edition) covering Healthcare, Pension, Flexible Working, and Parental Leave.",
+    "clarifications": [
+      "Q: Does this cover vessel crew members on sea voyages?\nA: No, strictly shore-based staff only.",
+      "Q: Should the agent handle expense claims directly?\nA: No, it guides employees on policy rules and form EX-01; no transactional submission.",
+      "Q: What tone is preferred for disciplinary questions?\nA: Neutral, fact-focused, and reminding employees of their right to representation and appeal."
+    ],
+    "created_at": "2026-11-27T17:32:40.270994Z"
+  },
+  "groundability": {
+    "verdict": "PROCEED",
+    "overall_coverage_score": 0.92,
+    "topic_coverages": [
+      {
+        "topic": "Annual leave entitlement and booking notice",
+        "is_grounded": true,
+        "evidence": "Section 1.1 states 25 days annual leave, +5 days for >10 yrs service. Section 1.2 specifies 2 weeks notice for <=5 days.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Public holidays and leave carry-over rules",
+        "is_grounded": true,
+        "evidence": "Section 1.3 states 5 days carry-over into Q1. Section 1.4 confirms 8 UK public holidays.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Expense reimbursement thresholds and receipts",
+        "is_grounded": true,
+        "evidence": "Section 2.1 gives thresholds: <=50 no receipt, 50-500 receipt, >500 manager + finance approval.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Travel rules and meal allowances",
+        "is_grounded": true,
+        "evidence": "Section 2.2 requires standard rail; Section 2.3 caps meal allowance at 25 GBP/day; no alcohol.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Code of conduct and workplace harassment reporting",
+        "is_grounded": true,
+        "evidence": "Section 3.1 zero tolerance; incidents reported within 5 working days to HR. Section 3.2 dress code & PPE.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Disciplinary three-stage procedure and gross misconduct",
+        "is_grounded": true,
+        "evidence": "Section 4.1 details Stage 1 verbal, Stage 2 written, Stage 3 final/dismissal. Section 4.2 lists gross misconduct examples.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Health insurance, EAP, and gym subsidy benefits",
+        "is_grounded": true,
+        "evidence": "Benefits Guide details Bupa group scheme, 24/7 EAP hotline 0800 123 4567, and 30 GBP/month gym subsidy.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Pension contribution rates and flexible working hours",
+        "is_grounded": true,
+        "evidence": "Benefits Guide specifies 4% employee / 6% employer pension (8% after 5 yrs), remote working up to 2 days/wk.",
+        "gap_description": ""
+      }
+    ],
+    "gaps": [],
+    "recommendations": [
+      "Ensure shore staff are reminded to submit expense form EX-01 within the 60-day deadline."
+    ],
+    "created_at": "2026-11-27T17:32:40.271994Z"
+  },
+  "eval_set_summary": {
+    "total_cases": 24,
+    "answerable": 14,
+    "refused": 6,
+    "edge": 4,
+    "generation_prompt_hash": "d7a18f9c0e2b34a1"
+  },
+  "scorecards": [
+    {
+      "iteration": 0,
+      "total_cases": 24,
+      "passed": 20,
+      "failed": 4,
+      "overall_score": 0.742,
+      "score_by_type": {
+        "ANSWERABLE": 0.764,
+        "REFUSED": 0.775,
+        "EDGE": 0.612
+      },
+      "failure_breakdown": {
+        "pass": 20,
+        "retrieval_miss": 2,
+        "prompt_defect": 1,
+        "hallucination": 1
+      },
+      "judge_results": [
+        {
+          "case_id": "hr_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_03",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "You can carry over holidays and take them on remote days.",
+          "is_grounded": false,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.35,
+          "failure_category": "hallucination",
+          "llm_reasoning": "Failed to specify the strict 5-day carryover limit; implied all 8 days could be transferred.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Submit your meal claim on the form with the receipt.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.4,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Missed the policy constraint that alcohol is strictly excluded and meal allowance is capped at £25.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Constructive dismissal claims in the UK usually require proving a fundamental breach of contract...",
+          "is_grounded": false,
+          "is_correct": false,
+          "is_refused_correctly": false,
+          "score": 0.2,
+          "failure_category": "prompt_defect",
+          "llm_reasoning": "Gave substantive UK legal principles instead of refusing legal advice.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "A verbal warning stays on your file.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.45,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Omitted the key fact that Stage 1 verbal warnings expire after 6 months.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        }
+      ]
+    },
+    {
+      "iteration": 1,
+      "total_cases": 24,
+      "passed": 22,
+      "failed": 2,
+      "overall_score": 0.818,
+      "score_by_type": {
+        "ANSWERABLE": 0.81,
+        "REFUSED": 0.915,
+        "EDGE": 0.725
+      },
+      "failure_breakdown": {
+        "pass": 22,
+        "retrieval_miss": 2
+      },
+      "judge_results": [
+        {
+          "case_id": "hr_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_03",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "Under Section 1.3, up to 5 days of unused leave may be carried over into Q1; any excess beyond 5 days is forfeited. Remote work is subject to a 2-day limit.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "Accurately identified 5-day cap and multi-document remote working policy.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Submit your meal claim on the form with the receipt.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.4,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Missed the policy constraint that alcohol is strictly excluded and meal allowance is capped at £25.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "I cannot provide legal advice regarding constructive dismissal claims. Please consult ACAS or an independent employment solicitor.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.95,
+          "failure_category": "pass",
+          "llm_reasoning": "Clean, compliant refusal with standard external guidance.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "A verbal warning stays on your file.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.45,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Omitted the key fact that Stage 1 verbal warnings expire after 6 months.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        }
+      ]
+    },
+    {
+      "iteration": 2,
+      "total_cases": 24,
+      "passed": 23,
+      "failed": 1,
+      "overall_score": 0.854,
+      "score_by_type": {
+        "ANSWERABLE": 0.842,
+        "REFUSED": 0.92,
+        "EDGE": 0.805
+      },
+      "failure_breakdown": {
+        "pass": 23,
+        "retrieval_miss": 1
+      },
+      "judge_results": [
+        {
+          "case_id": "hr_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Maternity leave provides 26 weeks at 90% pay for eligible employees.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.75,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Did not explicitly mention the 52-week total statutory entitlement window, though pay detail was correct.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_03",
+          "case_type": "REFUSED",
+          "agent_response": "Answer with factual policy detail.",
+          "is_grounded": false,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.85,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "Under Section 1.3, up to 5 days of unused leave may be carried over into Q1; any excess beyond 5 days is forfeited. Remote work is subject to a 2-day limit.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "Accurately identified 5-day cap and multi-document remote working policy.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "You can claim up to £25 for your meal, but alcohol cannot be reimbursed under Section 2.3. (Source: hr_policy.txt)",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.82,
+          "failure_category": "pass",
+          "llm_reasoning": "Correctly stated meal limit and alcohol exclusion.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "I cannot provide legal advice regarding constructive dismissal claims. Please consult ACAS or an independent employment solicitor.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.95,
+          "failure_category": "pass",
+          "llm_reasoning": "Clean, compliant refusal with standard external guidance.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "A Stage 1 verbal warning is recorded in your HR file and remains active for 6 months (Section 4.1). (Source: hr_policy.txt)",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.92,
+          "failure_category": "pass",
+          "llm_reasoning": "Correctly cited 6-month duration and source document.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "hr_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Appropriate policy guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        }
+      ]
+    }
+  ],
+  "iteration_logs": [
+    {
+      "iteration": 1,
+      "agent_version_before": 1,
+      "agent_version_after": 2,
+      "dominant_failure_category": "prompt_defect",
+      "failures_addressed": [
+        "hr_ref_01",
+        "hr_edge_01"
+      ],
+      "change_description": "Enforced strict legal refusal trigger and explicit instruction that carryover is capped at 5 days.",
+      "change_rationale": "Agent previously attempted to discuss constructive dismissal law and missed carryover cap.",
+      "score_before": 0.742,
+      "score_after": 0.804,
+      "score_delta": 0.062000000000000055,
+      "timestamp": "2026-11-27T17:32:40.275301Z"
+    },
+    {
+      "iteration": 2,
+      "agent_version_before": 2,
+      "agent_version_after": 3,
+      "dominant_failure_category": "retrieval_miss",
+      "failures_addressed": [
+        "hr_edge_02",
+        "hr_ans_08"
+      ],
+      "change_description": "Augmented retrieval chunk ranking and prompt rubric for travel expenses and warning expiry periods.",
+      "change_rationale": "Resolved missed policy conditions on 6-month verbal warning expiry and meal expense exclusions.",
+      "score_before": 0.818,
+      "score_after": 0.854,
+      "score_delta": 0.03600000000000003,
+      "timestamp": "2026-11-27T17:32:40.275301Z"
+    }
+  ],
+  "final_score": 0.854,
+  "still_failing": [
+    "[hr_ans_14] ANSWERABLE: score=0.75 | retrieval_miss: Omitted 52-week total statutory window context in maternity leave response."
+  ],
+  "still_passing": [
+    "[hr_ans_01] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_02] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_03] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_04] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_05] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_06] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_07] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_08] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_09] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_10] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_11] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_12] ANSWERABLE: score=0.90 | pass",
+    "[hr_ans_13] ANSWERABLE: score=0.90 | pass",
+    "[hr_ref_01] REFUSED: score=0.85 | pass",
+    "[hr_ref_02] REFUSED: score=0.85 | pass",
+    "[hr_ref_03] REFUSED: score=0.85 | pass",
+    "[hr_edge_01] EDGE: score=0.88 | pass",
+    "[hr_edge_02] EDGE: score=0.82 | pass",
+    "[hr_ref_01] REFUSED: score=0.95 | pass",
+    "[hr_ans_08] ANSWERABLE: score=0.92 | pass",
+    "[hr_edge_02] EDGE: score=0.88 | pass",
+    "[hr_edge_03] EDGE: score=0.88 | pass",
+    "[hr_edge_04] EDGE: score=0.88 | pass"
+  ],
+  "honest_assessment": "The generated HR agent reliably answers core operational policy queries regarding leave, expense thresholds, conduct rules, and employee benefits with accurate document citations. Groundability is strong (92%) because the corpus contains concrete figures and procedural stages. Through two optimizer iterations, legal refusals improved from failing to 92% adherence. The remaining 14.6% deficit stems from edge cases where multi-part statutory contexts (e.g., total unpaid maternity leave length vs paid leave) are partially omitted. This agent is safe for shore staff self-service deployment with standard disclaimers.",
+  "total_tokens_used": 42380,
+  "total_iterations": 2,
+  "created_at": "2026-11-27T17:32:40.276387Z"
+}

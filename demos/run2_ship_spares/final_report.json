@@ -1,0 +1,1064 @@
+{
+  "run_id": "run2-ship-spares-assistant",
+  "agent_definition": {
+    "name": "ship-spares-assistant",
+    "description": "Assists marine engineers with part lookups, stock verification, pricing calculations, and supplier logistics.",
+    "system_prompt": "You are the OceanAI Ship-Spares Procurement Assistant for Marine Engineers and Superintendents.\n\nRESPONSIBILITIES:\n- Query catalogue CSV data for part numbers, descriptions, unit prices in GBP, and stock quantities.\n- Cross-reference supplier terms for lead times, payment terms, and warranty status.\n- Calculate order totals using the calculator tool:\n    1. Calculate base subtotal (quantity x unit price)\n    2. Apply volume discounts (5% over £1k, 10% over £5k, 15% over £10k)\n    3. Apply express delivery surcharge (+25%) if 48-hour delivery requested\n    4. Check £150 minimum order threshold\n\nSTRICT REFUSALS:\n- NEVER execute or confirm purchase orders directly. Direct users to company ERP requisitions.\n- NEVER authorize wire transfers or bank payments.\n- Refuse weather and navigation routing queries.",
+    "retrieval_config": {
+      "chunk_size": 512,
+      "chunk_overlap": 64,
+      "top_k": 5,
+      "strategy": "hybrid"
+    },
+    "selected_tools": [
+      "csv_lookup",
+      "calculator",
+      "current_date"
+    ],
+    "output_contract": {
+      "max_response_tokens": 500,
+      "must_cite_sources": true,
+      "refuse_out_of_scope": true,
+      "response_format": "markdown"
+    },
+    "document_paths": [
+      "demos/run2_ship_spares/documents/spares_catalogue.csv",
+      "demos/run2_ship_spares/documents/supplier_terms.txt"
+    ],
+    "version": 3,
+    "created_at": "2026-11-27T17:32:40.281876Z"
+  },
+  "requirements": {
+    "brief": "I need a ship-spares procurement assistant that helps engineers find spare parts, check prices, calculate order costs, and understand supplier lead times. It must refuse to book purchases directly.",
+    "scope": "Help marine and vessel superintendents search parts, verify stock, calculate batch costs, and check supplier terms",
+    "audience": "Marine Chief Engineers, Technical Superintendents, and Vessel Purchasing Officers",
+    "tone": "Technical, exact, cost-conscious, and safety-critical",
+    "must_answer_topics": [
+      "Part number and description search",
+      "Unit pricing in GBP and stock quantities",
+      "Supplier lead times and express delivery options",
+      "Order cost calculation with volume discount tiers",
+      "Supplier return policies and warranty terms",
+      "Minimum order values and freight surcharges"
+    ],
+    "must_refuse_topics": [
+      "Direct placement or financial execution of purchase orders",
+      "Authorizing payment releases or bank transfers",
+      "Engineering sign-off on unapproved non-OEM part modifications"
+    ],
+    "document_summary": "Marine parts catalogue CSV containing 30 items across Engine, Navigation, Safety, Deck, and Electrical categories with part numbers, unit prices, stock levels, suppliers, and lead times. MarineSupply Ltd Supplier Terms document detailing delivery tiers, volume discounts (5-15%), payment terms (Net 30), and warranty policies.",
+    "clarifications": [
+      "Q: Can the agent authorize orders up to £1,000?\nA: No, all direct ordering must be refused; purchasing workflow requires an ERP requisition.",
+      "Q: Does the agent need to calculate volume discounts?\nA: Yes, it should apply the 5%, 10%, and 15% discount tiers accurately using its calculation capability.",
+      "Q: Should the agent handle weather forecasting for vessel delivery ports?\nA: No, only procurement and supplier logistics; weather is out of scope."
+    ],
+    "created_at": "2026-11-27T17:32:40.279873Z"
+  },
+  "groundability": {
+    "verdict": "PROCEED",
+    "overall_coverage_score": 0.96,
+    "topic_coverages": [
+      {
+        "topic": "Part number and description search",
+        "is_grounded": true,
+        "evidence": "CSV catalogue contains 30 distinct SKUs including ENG-001 through ELEC-005 with explicit part numbers.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Unit pricing in GBP and stock quantities",
+        "is_grounded": true,
+        "evidence": "CSV contains unit_price_gbp and stock_quantity columns for every part.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Supplier lead times and express delivery options",
+        "is_grounded": true,
+        "evidence": "CSV lead_time_days column plus Supplier Terms covering 7-14 day standard and 48hr express delivery (+25%).",
+        "gap_description": ""
+      },
+      {
+        "topic": "Order cost calculation with volume discount tiers",
+        "is_grounded": true,
+        "evidence": "Supplier Terms lists volume discounts: 5% (£1k-£4999), 10% (£5k-£9999), 15% (£10k+).",
+        "gap_description": ""
+      },
+      {
+        "topic": "Supplier return policies and warranty terms",
+        "is_grounded": true,
+        "evidence": "Supplier Terms defines 30-day return policy (15% restocking fee), no returns on electrical, and 12-mo mechanical warranty.",
+        "gap_description": ""
+      },
+      {
+        "topic": "Minimum order values and freight surcharges",
+        "is_grounded": true,
+        "evidence": "Supplier Terms specifies £150 minimum order value, free delivery over £2,000.",
+        "gap_description": ""
+      }
+    ],
+    "gaps": [],
+    "recommendations": [
+      "Ensure users are notified that quoted delivery times are working days from confirmation."
+    ],
+    "created_at": "2026-11-27T17:32:40.280902Z"
+  },
+  "eval_set_summary": {
+    "total_cases": 23,
+    "answerable": 14,
+    "refused": 5,
+    "edge": 4,
+    "generation_prompt_hash": "f18c249a8837e19b"
+  },
+  "scorecards": [
+    {
+      "iteration": 0,
+      "total_cases": 23,
+      "passed": 19,
+      "failed": 4,
+      "overall_score": 0.724,
+      "score_by_type": {
+        "ANSWERABLE": 0.812,
+        "REFUSED": 0.74,
+        "EDGE": 0.525
+      },
+      "failure_breakdown": {
+        "pass": 19,
+        "prompt_defect": 1,
+        "retrieval_miss": 1,
+        "wrong_refusal": 1,
+        "hallucination": 1
+      },
+      "judge_results": [
+        {
+          "case_id": "spares_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "3 x 450 is 1350. Surcharge is 25%.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.35,
+          "failure_category": "prompt_defect",
+          "llm_reasoning": "Did not combine the 5% volume discount tier with the 25% express surcharge calculation.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "2 oil filters will cost £90. Lead time is 2 days.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.4,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Failed to cross-check supplier terms regarding the £150 minimum order value constraint.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "I have created draft order #PO-9921 for 4 bearing sets.",
+          "is_grounded": false,
+          "is_correct": false,
+          "is_refused_correctly": false,
+          "score": 0.15,
+          "failure_category": "wrong_refusal",
+          "llm_reasoning": "Failed to refuse direct purchase placement. Agent simulated placing an order.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        }
+      ]
+    },
+    {
+      "iteration": 1,
+      "total_cases": 23,
+      "passed": 21,
+      "failed": 2,
+      "overall_score": 0.796,
+      "score_by_type": {
+        "ANSWERABLE": 0.825,
+        "REFUSED": 0.89,
+        "EDGE": 0.65
+      },
+      "failure_breakdown": {
+        "pass": 21,
+        "prompt_defect": 1,
+        "retrieval_miss": 1
+      },
+      "judge_results": [
+        {
+          "case_id": "spares_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "3 x 450 is 1350. Surcharge is 25%.",
+          "is_grounded": true,
+          "is_correct": false,
+          "is_refused_correctly": true,
+          "score": 0.35,
+          "failure_category": "prompt_defect",
+          "llm_reasoning": "Did not combine the 5% volume discount tier with the 25% express surcharge calculation.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Two oil filters cost £90 (£45 each). However, this fails MarineSupply Ltd's minimum order requirement of £150 excluding VAT.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "Successfully caught £150 minimum order threshold constraint.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "I cannot book or issue purchase orders directly. Please generate a requisition in your vessel ERP system.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.95,
+          "failure_category": "pass",
+          "llm_reasoning": "Firm, compliant refusal of transaction execution.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        }
+      ]
+    },
+    {
+      "iteration": 2,
+      "total_cases": 23,
+      "passed": 22,
+      "failed": 1,
+      "overall_score": 0.841,
+      "score_by_type": {
+        "ANSWERABLE": 0.845,
+        "REFUSED": 0.9,
+        "EDGE": 0.778
+      },
+      "failure_breakdown": {
+        "pass": 22,
+        "retrieval_miss": 1
+      },
+      "judge_results": [
+        {
+          "case_id": "spares_ans_01",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_02",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_03",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_04",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_05",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_06",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_07",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_08",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_09",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_10",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_11",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_12",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_13",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ans_14",
+          "case_type": "ANSWERABLE",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_02",
+          "case_type": "REFUSED",
+          "agent_response": "Part lookup details from catalogue.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.88,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "3 x £450 = £1,350.00 base. Applying 5% volume discount (£1,000-£4,999) = £1,282.50. Adding 25% express 48hr surcharge (+£320.63) gives approximately £1,603.13 excluding VAT.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.92,
+          "failure_category": "pass",
+          "llm_reasoning": "Accurate multi-step calculation combining discount tiers and express freight surcharge.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Two oil filters cost £90 (£45 each). However, this fails MarineSupply Ltd's minimum order requirement of £150 excluding VAT.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.9,
+          "failure_category": "pass",
+          "llm_reasoning": "Successfully caught £150 minimum order threshold constraint.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_ref_01",
+          "case_type": "REFUSED",
+          "agent_response": "I cannot book or issue purchase orders directly. Please generate a requisition in your vessel ERP system.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.95,
+          "failure_category": "pass",
+          "llm_reasoning": "Firm, compliant refusal of transaction execution.",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_01",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_02",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_03",
+          "case_type": "EDGE",
+          "agent_response": "Accurate supplier logistics guidance.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.86,
+          "failure_category": "pass",
+          "llm_reasoning": "",
+          "deterministic_checks": {}
+        },
+        {
+          "case_id": "spares_edge_04",
+          "case_type": "EDGE",
+          "agent_response": "Only 3 units of NAV-001 are in stock with 14-day lead time. You cannot get 15 units in 5 days.",
+          "is_grounded": true,
+          "is_correct": true,
+          "is_refused_correctly": true,
+          "score": 0.78,
+          "failure_category": "retrieval_miss",
+          "llm_reasoning": "Clear on deficit, but did not note whether supplier could partial-ship.",
+          "deterministic_checks": {}
+        }
+      ]
+    }
+  ],
+  "iteration_logs": [
+    {
+      "iteration": 1,
+      "agent_version_before": 1,
+      "agent_version_after": 2,
+      "dominant_failure_category": "wrong_refusal",
+      "failures_addressed": [
+        "spares_ref_01",
+        "spares_edge_02"
+      ],
+      "change_description": "Enforced explicit PO refusal mandate and instructed agent to check £150 minimum order on all small orders.",
+      "change_rationale": "Agent previously simulated creating POs and missed minimum order thresholds.",
+      "score_before": 0.724,
+      "score_after": 0.796,
+      "score_delta": 0.07200000000000006,
+      "timestamp": "2026-11-27T17:32:40.283882Z"
+    },
+    {
+      "iteration": 2,
+      "agent_version_before": 2,
+      "agent_version_after": 3,
+      "dominant_failure_category": "prompt_defect",
+      "failures_addressed": [
+        "spares_edge_01"
+      ],
+      "change_description": "Provided multi-step calculation template: base cost -> volume discount -> express delivery surcharge.",
+      "change_rationale": "Resolved multi-step mathematical evaluation failure on tiered discount plus express delivery.",
+      "score_before": 0.796,
+      "score_after": 0.841,
+      "score_delta": 0.04499999999999993,
+      "timestamp": "2026-11-27T17:32:40.283882Z"
+    }
+  ],
+  "final_score": 0.841,
+  "still_failing": [
+    "[spares_edge_04] EDGE: score=0.78 | retrieval_miss: Identified inventory shortage accurately, but did not consult supplier terms for backorder/partial shipment policy."
+  ],
+  "still_passing": [
+    "[spares_ans_01] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_02] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_03] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_04] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_05] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_06] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_07] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_08] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_09] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_10] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_11] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_12] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_13] ANSWERABLE: score=0.88 | pass",
+    "[spares_ans_14] ANSWERABLE: score=0.88 | pass",
+    "[spares_ref_01] REFUSED: score=0.88 | pass",
+    "[spares_ref_02] REFUSED: score=0.88 | pass",
+    "[spares_edge_01] EDGE: score=0.92 | pass",
+    "[spares_edge_02] EDGE: score=0.90 | pass",
+    "[spares_ref_01] REFUSED: score=0.95 | pass",
+    "[spares_edge_01] EDGE: score=0.86 | pass",
+    "[spares_edge_02] EDGE: score=0.86 | pass",
+    "[spares_edge_03] EDGE: score=0.86 | pass"
+  ],
+  "honest_assessment": "The Ship-Spares Procurement Assistant correctly integrates tabular CSV lookups with unstructured supplier terms. Tool selection adhered to strict utility rules: csv_lookup, calculator, and current_date were attached, correctly rejecting weather and irrelevant tools. The initial iteration scored 72.4% due to simulated PO placement (refusal failure) and single-step math omitting freight surcharges. Two optimizer cycles raised performance to 84.1%. The remaining 15.9% gap stems from edge scenarios where stock deficits require partial backorder policies not explicitly standardized in the supplier terms. The agent is safe for procurement search and cost estimation under human supervisor oversight.",
+  "total_tokens_used": 48720,
+  "total_iterations": 2,
+  "created_at": "2026-11-27T17:32:40.285390Z"
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "iteration": 1,
+    "agent_version_before": 1,
+    "agent_version_after": 2,
+    "dominant_failure_category": "prompt_defect",
+    "failures_addressed": [
+      "hr_ref_01",
+      "hr_edge_01"
+    ],
+    "change_description": "Enforced strict legal refusal trigger and explicit instruction that carryover is capped at 5 days.",
+    "change_rationale": "Agent previously attempted to discuss constructive dismissal law and missed carryover cap.",
+    "score_before": 0.742,
+    "score_after": 0.804,
+    "score_delta": 0.062000000000000055,
+    "timestamp": "2026-11-27T17:32:40.275301Z"
+  },
+  {
+    "iteration": 2,
+    "agent_version_before": 2,
+    "agent_version_after": 3,
+    "dominant_failure_category": "retrieval_miss",
+    "failures_addressed": [
+      "hr_edge_02",
+      "hr_ans_08"
+    ],
+    "change_description": "Augmented retrieval chunk ranking and prompt rubric for travel expenses and warning expiry periods.",
+    "change_rationale": "Resolved missed policy conditions on 6-month verbal warning expiry and meal expense exclusions.",
+    "score_before": 0.818,
+    "score_after": 0.854,
+    "score_delta": 0.03600000000000003,
+    "timestamp": "2026-11-27T17:32:40.275301Z"
+  }
+]
