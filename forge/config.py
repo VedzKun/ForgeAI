@@ -26,8 +26,8 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     openai_api_key: str = ""
 
-    forge_generator_model: str = "llama-3.3-70b-versatile"
-    forge_judge_model: str = "llama-3.1-8b-instant"
+    forge_generator_model: str = "qwen/qwen3.8-27b"
+    forge_judge_model: str = "openai/gpt-oss-20b"
 
     # ── Retrieval ──────────────────────────────────────────────────────────────
     forge_chroma_dir: str = ".chroma_db"

@@ -131,8 +131,19 @@ class LLMClient:
         try:
             raw = self._client.chat.completions.create(**kwargs)
         except Exception as exc:
-            logger.error("LLM call failed: %s", exc)
-            raise
+            err_msg = str(exc).lower()
+            if ("model_not_found" in err_msg or "does not exist" in err_msg) and settings.forge_llm_provider == "groq":
+                fallback = "openai/gpt-oss-20b" if model == "qwen/qwen3.8-27b" else "qwen/qwen3.8-27b"
+                logger.warning(
+                    "Model '%s' not found on Groq. Auto-falling back to '%s'",
+                    model,
+                    fallback,
+                )
+                kwargs["model"] = fallback
+                raw = self._client.chat.completions.create(**kwargs)
+            else:
+                logger.error("LLM call failed: %s", exc)
+                raise
 
         latency = (time.perf_counter() - t0) * 1000
         content = raw.choices[0].message.content or ""

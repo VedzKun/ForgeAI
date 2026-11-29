@@ -49,6 +49,22 @@ with st.sidebar:
     provider = st.selectbox("LLM Provider", ["groq", "openai"], index=0)
     os.environ["FORGE_LLM_PROVIDER"] = provider
 
+    generator_model = st.selectbox(
+        "Generator Model",
+        ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+        index=0,
+        help="Model used to generate requirements and agent definitions",
+    )
+    os.environ["FORGE_GENERATOR_MODEL"] = generator_model
+
+    judge_model = st.selectbox(
+        "Judge Model",
+        ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+        index=0,
+        help="Model used to evaluate agent responses (kept separate from generator)",
+    )
+    os.environ["FORGE_JUDGE_MODEL"] = judge_model
+
     max_iterations = st.slider("Max Optimizer Iterations", 1, 5, 3)
     os.environ["FORGE_MAX_ITERATIONS"] = str(max_iterations)
 
