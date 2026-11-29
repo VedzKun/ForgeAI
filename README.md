@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⚡ ForgeAI
+# ForgeAI
 ### *The Machine That Builds AI Agents*
 
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
@@ -15,31 +15,31 @@
 
 ---
 
-[Key Capabilities](#-key-capabilities) •
-[Architecture](#-8-stage-factory-pipeline) •
-[Demonstrations](#-committed-demonstrations) •
-[Quickstart](#-quickstart) •
-[Tool Registry](#-defended-tool-registry) •
-[Judge Defenses](#-judge-bias-defenses) •
-[Web UI](#-streamlit-web-ui)
+[Key Capabilities](#key-capabilities) •
+[Architecture](#8-stage-factory-pipeline) •
+[Demonstrations](#committed-demonstrations) •
+[Quickstart](#quickstart) •
+[Tool Registry](#defended-tool-registry) •
+[Judge Defenses](#judge-bias-defenses) •
+[Web UI](#streamlit-web-ui)
 
 ---
 
 </div>
 
-## 🌟 Key Capabilities
+## Key Capabilities
 
 <table>
 <tr>
 <td width="50%">
 
-### 🛡️ Zero-Hallucination Guard
+### Zero-Hallucination Guard
 Audits document corpus coverage **before** drafting prompt. If the brief asks for things the documents cannot ground, the factory halts with an `ABORT` verdict instead of hallucinating the gap away.
 
 </td>
 <td width="50%">
 
-### 🔄 Critic–Optimizer Loop
+### Critic–Optimizer Loop
 Runs evaluations, classifies every failure into a root-cause taxonomy (*Retrieval Miss, Prompt Defect, Hallucination, Wrong Refusal*), and applies targeted patches (max 3 iterations) logging delta metrics.
 
 </td>
@@ -47,13 +47,13 @@ Runs evaluations, classifies every failure into a root-cause taxonomy (*Retrieva
 <tr>
 <td width="50%">
 
-### ⚖️ Multi-Defense Judge
+### Multi-Defense Judge
 Combines LLM-as-a-judge with deterministic regex anchors and source citation verification. Hardened against position bias, verbosity bias, and generator self-preference.
 
 </td>
 <td width="50%">
 
-### 🎯 Selective Tool Attacher
+### Selective Tool Attacher
 Scores domain relevance before binding tools. An HR agent receives time awareness but **never** a weather tool (preventing factory defects), while a procurement agent receives CSV lookups and math calculators.
 
 </td>
@@ -62,7 +62,7 @@ Scores domain relevance before binding tools. An HR agent receives time awarenes
 
 ---
 
-## 🏗️ 8-Stage Factory Pipeline
+## 8-Stage Factory Pipeline
 
 ```mermaid
 flowchart TD
@@ -70,11 +70,11 @@ flowchart TD
     classDef gate fill:#313244,stroke:#f38ba8,stroke-width:2px,color:#f38ba8;
     classDef artifact fill:#181825,stroke:#a6e3a1,stroke-width:2px,color:#a6e3a1;
 
-    A["📝 1-Paragraph Brief + 📁 Document Folder"]:::artifact --> B["Stage 1: Intake Interviewer\n(≤5 Clarifying Questions Dialogue)"]:::stage
-    B --> C["📋 Structured RequirementsDoc\n(scope, audience, tone, must-answer, must-refuse)"]:::artifact
+    A["1-Paragraph Brief + Document Folder"]:::artifact --> B["Stage 1: Intake Interviewer\n(≤5 Clarifying Questions Dialogue)"]:::stage
+    B --> C["Structured RequirementsDoc\n(scope, audience, tone, must-answer, must-refuse)"]:::artifact
     C --> D{"Stage 2: Groundability Guard\n(Strict Corpus Audit)"}:::gate
     
-    D -- "< 50% Coverage" --> E["🚨 Fatal ABORT\n(Halts with Gap Breakdown)"]:::gate
+    D -- "< 50% Coverage" --> E["Fatal ABORT\n(Halts with Gap Breakdown)"]:::gate
     D -- "≥ 50% Coverage" --> F["Stage 3: Agent Generator\n(Prompt, Retrieval Config, Tools, Output Contract)"]:::stage
     
     F --> G["Stage 4: Eval Generator\n(≥20 Cases: Answerable, Refused, Multi-Doc Edge)"]:::stage
@@ -89,7 +89,7 @@ flowchart TD
 
 ---
 
-## 📊 Detailed Stage Breakdown
+## Detailed Stage Breakdown
 
 | Stage | Name | Input | Primary Function | Output Contract |
 |:---:|:---|:---|:---|:---|
@@ -104,7 +104,7 @@ flowchart TD
 
 ---
 
-## 🚢 Committed Demonstrations
+## Committed Demonstrations
 
 Two end-to-end runs across distinct domains are committed in full:
 
@@ -117,7 +117,7 @@ All artifacts for both runs (`requirements.json`, `groundability_report.json`, `
 
 ---
 
-## 🛠️ Defended Tool Registry
+## Defended Tool Registry
 
 The factory binds tools based on semantic necessity. An HR assistant receiving a weather tool is a **factory defect**:
 
@@ -131,12 +131,12 @@ Available Tool Catalog:
 
 | Agent Domain | `csv_lookup` | `calculator` | `weather_api` | `current_date` | Rationale |
 |:---|:---:|:---:|:---:|:---:|:---|
-| **HR Policy Assistant** | ❌ | ❌ | ❌ | ✅ | No tabular inventory or billing formulas; time-sensitive policy notice applies. |
-| **Ship Spares Assistant** | ✅ | ✅ | ❌ | ✅ | Queries 30-part CSV catalogue and computes tiered discounts + 25% express freight surcharges. |
+| **HR Policy Assistant** | No | No | No | Yes | No tabular inventory or billing formulas; time-sensitive policy notice applies. |
+| **Ship Spares Assistant** | Yes | Yes | No | Yes | Queries 30-part CSV catalogue and computes tiered discounts + 25% express freight surcharges. |
 
 ---
 
-## ⚖️ Judge Bias Defenses
+## Judge Bias Defenses
 
 LLM-as-a-judge pipelines are vulnerable to subtle biases. ForgeAI implements multi-layered deterministic and algorithmic defenses:
 
@@ -170,7 +170,7 @@ LLM-as-a-judge pipelines are vulnerable to subtle biases. ForgeAI implements mul
 
 ---
 
-## 🚀 Quickstart
+## Quickstart
 
 ### 1. Installation
 
@@ -214,7 +214,7 @@ python -m cli.main demo spares    # Executes Ship-Spares procurement demonstrati
 
 ---
 
-## 💻 Streamlit Web UI
+## Streamlit Web UI
 
 ForgeAI includes a modern web interface for visual agent building and testing:
 
@@ -226,14 +226,14 @@ streamlit run ui/streamlit_app.py
 
 | Tab | Feature | Description |
 |:---:|:---|:---|
-| 🔨 | **Forge an Agent** | Upload files, specify a brief, run the autonomous pipeline, and inspect scorecards. |
-| 💬 | **Chat with Agent** | Load any forged `agent_definition.json` into an interactive live chat session. |
+| Forge | **Forge an Agent** | Upload files, specify a brief, run the autonomous pipeline, and inspect scorecards. |
+| Chat | **Chat with Agent** | Load any forged `agent_definition.json` into an interactive live chat session. |
 
 </div>
 
 ---
 
-## 🧪 Automated Testing
+## Automated Testing
 
 ForgeAI includes a comprehensive test suite with **67 passing tests** covering every layer:
 
@@ -257,7 +257,7 @@ tests/unit/test_tool_registry.py (12 tests) PASSED
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```
 c:\Users\HP\ForgeAI/
