@@ -51,9 +51,9 @@ with st.sidebar:
 
     generator_model = st.selectbox(
         "Generator Model",
-        ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"],
+        ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
         index=0,
-        help="Model used to generate requirements and agent definitions",
+        help="Model used to generate requirements, agent definitions, and eval sets",
     )
     os.environ["FORGE_GENERATOR_MODEL"] = generator_model
 

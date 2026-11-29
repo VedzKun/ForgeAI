@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     openai_api_key: str = ""
 
-    forge_generator_model: str = "qwen/qwen3.8-27b"
+    forge_generator_model: str = "openai/gpt-oss-120b"
     forge_judge_model: str = "openai/gpt-oss-20b"
 
     # ── Retrieval ──────────────────────────────────────────────────────────────
