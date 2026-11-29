@@ -324,7 +324,7 @@ class Judge:
         if score >= 0.75:
             return FailureCategory.PASS
 
-        if case_type == EvalCaseType.ANSWERED and not refused_correctly:
+        if case_type == EvalCaseType.ANSWERABLE and not refused_correctly:
             return FailureCategory.WRONG_REFUSAL
 
         if not is_grounded:
