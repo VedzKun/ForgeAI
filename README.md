@@ -3,12 +3,6 @@
 # ForgeAI
 ### *The Machine That Builds AI Agents*
 
-[![Python](https://img.shields.io/badge/Python-3.12+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![Tests](https://img.shields.io/badge/Tests-67%20Passed-2ea44f?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
-[![Architecture](https://img.shields.io/badge/Architecture-Autonomous%20Meta--Agent-ff69b4?style=for-the-badge)]()
-[![Evaluations](https://img.shields.io/badge/Evaluations-LLM--as--Judge%20%2B%20Deterministic-blueviolet?style=for-the-badge)]()
-
 **Autonomous Agent Factory**: Takes a one-paragraph brief and an unseen folder of documents, interviews the requester, audits groundability, generates declarative agent definitions, synthesizes a 20+ test suite, scores agent outputs with bias-resistant judges, and runs a self-correcting critic-optimizer loop until targets pass.
 
 *“A factory that claims 100% is suspicious; a factory that explains its 84% is hired.”*
