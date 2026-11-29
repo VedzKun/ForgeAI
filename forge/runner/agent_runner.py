@@ -169,9 +169,15 @@ class AgentRunner:
             return "(No relevant content found in documents)"
 
         sections = []
+        total_chars = 0
+        max_context_chars = 3000
         for hit in hits:
             source = hit["metadata"].get("source", "unknown")
-            sections.append(f"[Source: {source}]\n{hit['text']}")
+            block = f"[Source: {source}]\n{hit['text']}"
+            if total_chars + len(block) > max_context_chars and sections:
+                break
+            sections.append(block[:max_context_chars])
+            total_chars += len(block)
 
         return "\n\n---\n\n".join(sections)
 

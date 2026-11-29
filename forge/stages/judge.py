@@ -149,7 +149,20 @@ class Judge:
                 )
                 break
 
-            result = self._score_case(case, agent_def, agent_runner)
+            try:
+                result = self._score_case(case, agent_def, agent_runner)
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "Scoring interrupted at case %s (%d/%d completed): %s",
+                    case.case_id,
+                    len(results),
+                    len(eval_set.cases),
+                    exc,
+                )
+                if not results:
+                    raise
+                break
+
             if result is None:
                 logger.warning(
                     "Stopping scoring early due to token budget (%d/%d cases completed).",
