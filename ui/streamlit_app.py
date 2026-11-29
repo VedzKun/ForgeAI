@@ -68,6 +68,16 @@ with st.sidebar:
     max_iterations = st.slider("Max Optimizer Iterations", 1, 5, 3)
     os.environ["FORGE_MAX_ITERATIONS"] = str(max_iterations)
 
+    token_budget = st.slider(
+        "Token Budget (0 = unlimited)",
+        min_value=0,
+        max_value=1_500_000,
+        value=600_000,
+        step=100_000,
+        help="Stops optimization gracefully once reached. 0 disables the cap.",
+    )
+    os.environ["FORGE_TOKEN_BUDGET"] = str(token_budget)
+
     st.divider()
     st.caption("v0.1.0 | OceanAI Campus Recruitment")
 
@@ -150,6 +160,18 @@ with tab_forge:
                 try:
                     from dotenv import load_dotenv
                     load_dotenv()
+
+                    # Re-apply sidebar choices after load_dotenv so UI overrides win
+                    os.environ["FORGE_LLM_PROVIDER"] = provider
+                    os.environ["FORGE_GENERATOR_MODEL"] = generator_model
+                    os.environ["FORGE_JUDGE_MODEL"] = judge_model
+                    os.environ["FORGE_MAX_ITERATIONS"] = str(max_iterations)
+                    os.environ["FORGE_TOKEN_BUDGET"] = str(token_budget)
+                    if groq_key:
+                        os.environ["GROQ_API_KEY"] = groq_key
+
+                    from forge.config import settings
+                    settings.refresh_from_env()
 
                     from forge.pipeline import run_pipeline
 

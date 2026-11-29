@@ -80,7 +80,16 @@ class Reporter:
         console.print(Panel("[bold green]Stage 7: Generating Final Report[/bold green]"))
         logger.info("Producing final report for '%s'", agent_def.name)
 
-        final_scorecard = scorecards[-1] if scorecards else None
+        # Select the scorecard corresponding to the final (best) agent,
+        # falling back to the best complete scorecard if needed.
+        complete_scorecards = [
+            sc for sc in scorecards
+            if sc.total_cases >= len(eval_set.cases)
+        ]
+        pool = complete_scorecards or scorecards
+        final_scorecard = (
+            max(pool, key=lambda sc: sc.overall_score) if pool else None
+        )
         final_score = final_scorecard.overall_score if final_scorecard else 0.0
 
         # Collect still-failing and still-passing cases
@@ -171,6 +180,12 @@ Still failing cases:
 Write an honest 2-3 paragraph assessment of this agent's quality, what works, what fails, and deployment readiness.
 Be specific. Don't be diplomatic about real failures.
 """
+        tracker = getattr(self._llm, "tracker", None)
+        if tracker is not None and tracker.is_budget_exhausted() is True:
+            return self._deterministic_assessment(
+                agent_def, final_score, still_failing, scorecards, iteration_logs
+            )
+
         response = self._llm.complete(
             prompt=prompt,
             system=REPORTER_SYSTEM,
@@ -178,7 +193,33 @@ Be specific. Don't be diplomatic about real failures.
             max_tokens=600,
             temperature=0.3,
         )
+        if response.content == "[BUDGET_EXHAUSTED]":
+            return self._deterministic_assessment(
+                agent_def, final_score, still_failing, scorecards, iteration_logs
+            )
         return response.content
+
+    def _deterministic_assessment(
+        self,
+        agent_def: AgentDefinition,
+        final_score: float,
+        still_failing: list[str],
+        scorecards: list[ScorecardIteration],
+        iteration_logs: list[IterationLog],
+    ) -> str:
+        """Fallback assessment when token budget prevented calling the reporter LLM."""
+        score_history = " -> ".join(
+            f"Iter {s.iteration}: {s.overall_score:.1%}" for s in scorecards
+        )
+        failures_preview = "; ".join(still_failing[:5]) if still_failing else "None"
+        return (
+            f"Agent '{agent_def.name}' achieved a best evaluated score of {final_score:.1%} "
+            f"across {len(iteration_logs)} optimization iteration(s) ({score_history}). "
+            f"Token budget was reached before generating a narrative review.\n\n"
+            f"Remaining failing cases ({len(still_failing)}): {failures_preview}. "
+            f"A human reviewer should inspect the still-failing cases above and consider "
+            f"increasing FORGE_TOKEN_BUDGET or adjusting retrieval/prompt rules before deployment."
+        )
 
     def _print_summary(self, report: FinalReport) -> None:
         """Print a final summary to the console."""

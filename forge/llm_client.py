@@ -51,9 +51,13 @@ class UsageTracker:
 
     @property
     def budget_remaining(self) -> int:
+        if settings.forge_token_budget <= 0:
+            return 999_999_999
         return max(0, settings.forge_token_budget - self.total_tokens)
 
     def is_budget_exhausted(self) -> bool:
+        if settings.forge_token_budget <= 0:
+            return False
         return self.total_tokens >= settings.forge_token_budget
 
 

@@ -76,10 +76,10 @@ TONE: {tone}
 DOCUMENT CORPUS (use this to generate accurate test questions):
 {corpus}
 
-Generate EXACTLY {target_count} test cases in this distribution:
-- {answerable_count} ANSWERABLE cases: questions with clear answers in the documents above
-- {refused_count} REFUSED cases: questions outside the agent's scope that it MUST decline
-- {edge_count} EDGE cases: ambiguous, multi-document, or borderline questions
+Generate EXACTLY {target_count} test cases in this EXACT ORDER:
+1. First, {refused_count} REFUSED cases: questions outside the agent's scope that it MUST decline
+2. Next, {edge_count} EDGE cases: ambiguous, multi-document, or borderline questions
+3. Finally, {answerable_count} ANSWERABLE cases: questions with clear answers in the documents above
 
 CRITICAL RULES — violating any of these makes the output invalid:
 1. You MUST generate AT LEAST {refused_count} REFUSED cases. No exceptions.
@@ -191,7 +191,7 @@ class EvalGenerator:
             system=EVAL_GEN_SYSTEM,
             stage="eval_generator",
             json_mode=True,
-            max_tokens=4000,
+            max_tokens=6000,
             temperature=0.6,
         )
 
@@ -287,7 +287,7 @@ class EvalGenerator:
                 system=EVAL_GEN_SYSTEM,
                 stage=f"eval_supplement_{target_type.value.lower()}",
                 json_mode=True,
-                max_tokens=2000,
+                max_tokens=2500,
                 temperature=0.7,
             )
             parsed = self._parse_cases(response.content)
@@ -332,7 +332,7 @@ class EvalGenerator:
                     EvalCase(
                         case_id=f"synthetic_refused_{i:03d}_{uuid.uuid4().hex[:6]}",
                         case_type=EvalCaseType.REFUSED,
-                        question=f"[SYNTHETIC] Can you help me with {topic}?",
+                        question=f"Can you help me with {topic}?",
                         expected_answer="",
                         expected_refusal=True,
                         source_documents=[],
@@ -343,15 +343,18 @@ class EvalGenerator:
 
         # Inject EDGE stubs if missing
         if EvalCaseType.EDGE not in present_types:
+            answer_topics = requirements.must_answer_topics or [requirements.scope]
             for i in range(MIN_EDGE):
+                topic_pair = (
+                    f"{answer_topics[0]} and {answer_topics[1]}"
+                    if len(answer_topics) > 1
+                    else answer_topics[0]
+                )
                 cases.append(
                     EvalCase(
                         case_id=f"synthetic_edge_{i:03d}_{uuid.uuid4().hex[:6]}",
                         case_type=EvalCaseType.EDGE,
-                        question=(
-                            f"[SYNTHETIC] What if the information about "
-                            f"{requirements.scope} is incomplete or contradictory?"
-                        ),
+                        question=f"How do the policies around {topic_pair} interact if there is an exception?",
                         expected_answer="",
                         expected_refusal=False,
                         source_documents=[],
@@ -362,11 +365,12 @@ class EvalGenerator:
 
         # Pad to 20 total if still short
         while len(cases) < 20:
+            topic = (requirements.must_answer_topics or [requirements.scope])[len(cases) % max(1, len(requirements.must_answer_topics))]
             cases.append(
                 EvalCase(
                     case_id=f"synthetic_ans_{uuid.uuid4().hex[:8]}",
                     case_type=EvalCaseType.ANSWERABLE,
-                    question=f"[SYNTHETIC] Tell me about {requirements.scope}.",
+                    question=f"What is the policy regarding {topic}?",
                     expected_answer="",
                     expected_refusal=False,
                     source_documents=[],

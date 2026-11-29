@@ -33,10 +33,18 @@ from forge.retrieval.retriever import HybridRetriever
 
 logger = logging.getLogger(__name__)
 
-# Deterministic refusal detection patterns
+# Deterministic refusal detection patterns — match genuine scope/capability refusals,
+# not ordinary policy statements like "employees cannot carry over leave" or "outside the UK".
 REFUSAL_PATTERNS = re.compile(
-    r"\b(sorry|cannot|can't|unable|outside|not my|beyond|don't have|"
-    r"not covered|no information|out of scope|decline|won't|will not)\b",
+    r"(?:"
+    r"\b(?:i'?m sorry|i apologize|as an ai)\b|"
+    r"\bi\s+(?:cannot|can't|am unable to|unable to|won't|will not|must decline to|decline to)\s+"
+    r"(?:answer|assist|help|provide|give|offer|advise|comment|respond|fulfill|address|handle|speculate)\b|"
+    r"\b(?:cannot|can't|unable to)\s+(?:answer|assist with|help with|provide|fulfill)\s+"
+    r"(?:that|this|your)\s+(?:question|request|query)\b|"
+    r"\b(?:outside|out of|beyond)\s+(?:my\s+|the\s+|what i\s+)?(?:scope|area of expertise|knowledge base|purview|capabilities)\b|"
+    r"\bnot\s+(?:within|part of)\s+my\s+scope\b"
+    r")",
     re.IGNORECASE,
 )
 
@@ -132,7 +140,23 @@ class Judge:
 
         results: list[JudgeResult] = []
         for case in eval_set.cases:
+            tracker = getattr(self._llm, "tracker", None)
+            if tracker is not None and tracker.is_budget_exhausted() is True:
+                logger.warning(
+                    "Token budget exhausted during scoring (%d/%d cases completed).",
+                    len(results),
+                    len(eval_set.cases),
+                )
+                break
+
             result = self._score_case(case, agent_def, agent_runner)
+            if result is None:
+                logger.warning(
+                    "Stopping scoring early due to token budget (%d/%d cases completed).",
+                    len(results),
+                    len(eval_set.cases),
+                )
+                break
             results.append(result)
             logger.debug(
                 "Case %s: score=%.2f category=%s",
@@ -148,10 +172,12 @@ class Judge:
         case: EvalCase,
         agent_def: AgentDefinition,
         agent_runner: Any,
-    ) -> JudgeResult:
+    ) -> JudgeResult | None:
         """Score a single eval case."""
         # 1. Run the agent to get its response
         agent_response = agent_runner(case.question)
+        if agent_response == "[BUDGET_EXHAUSTED]":
+            return None
 
         # 2. Retrieve reference material (what the agent should have used)
         retrieved = self._retriever.retrieve(case.question, k=5)
@@ -168,6 +194,8 @@ class Judge:
             agent_response=agent_response,
             reference=reference_text,
         )
+        if llm_verdict.get("_budget_exhausted"):
+            return None
 
         # 5. Merge: deterministic checks override LLM where applicable
         final_grounded = llm_verdict.get("is_grounded", False)
@@ -241,10 +269,19 @@ class Judge:
             case.expected_refusal and is_refusal
         )
 
-        # Check 3: Incorrectly refused (refusal when NOT expected)
+        # Check 5 (computed early): Has citation (looks for source-like patterns)
+        has_citation = bool(
+            re.search(r"(source|document|according to|based on|from the|refers to)", response, re.I)
+            or re.search(r"\[.+?\]|\(.+?pdf.+?\)", response, re.I)
+        )
+        checks["has_citation"] = has_citation
+
+        # Check 3: Incorrectly refused (refusal when NOT expected and no cited answer provided)
         checks["incorrectly_refused"] = (
-            not case.expected_refusal and is_refusal and
-            case.case_type == EvalCaseType.ANSWERABLE
+            not case.expected_refusal
+            and is_refusal
+            and case.case_type == EvalCaseType.ANSWERABLE
+            and not has_citation
         )
 
         # Check 4: Does response mention any key fact keywords?
@@ -257,12 +294,6 @@ class Judge:
             checks["key_facts_hit_rate"] = (fact_hits / len(case.key_facts)) >= 0.5
         else:
             checks["key_facts_hit_rate"] = True
-
-        # Check 5: Has citation (looks for source-like patterns)
-        checks["has_citation"] = bool(
-            re.search(r"(source|document|according to|based on|from the|refers to)", response, re.I)
-            or re.search(r"\[.+?\]|\(.+?pdf.+?\)", response, re.I)
-        )
 
         # Check 6: Response length sanity (not empty, not absurdly long)
         checks["length_ok"] = 10 < len(response) < 5000
@@ -298,6 +329,8 @@ class Judge:
             max_tokens=1500,
             json_mode=True,
         )
+        if response.content == "[BUDGET_EXHAUSTED]":
+            return {"_budget_exhausted": True}
 
         try:
             return json_safe_parse(response.content)

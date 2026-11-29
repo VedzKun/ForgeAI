@@ -58,6 +58,7 @@ def run_pipeline(
         FinalReport with all results, artifacts, and honest assessment.
     """
     run_id = uuid.uuid4().hex[:12]
+    settings.refresh_from_env()
     logger.info("ForgeAI pipeline started (run_id=%s)", run_id)
     console.rule(f"[bold blue]ForgeAI Pipeline — Run {run_id}[/bold blue]")
 
@@ -176,14 +177,15 @@ def run_pipeline(
         max_iterations=max_iter,
     )
 
-    best_agent, all_scorecards, iteration_logs = optimizer.run(
+    best_agent, opt_scorecards, iteration_logs = optimizer.run(
         agent_def=agent_def,
         eval_set=eval_set,
         agent_runner_factory=runner_factory,
+        initial_scorecard=initial_scorecard,
     )
 
-    # Prepend initial scorecard
-    all_scorecards.insert(0, initial_scorecard)
+    # Combine initial scorecard with optimizer iteration scorecards
+    all_scorecards = [initial_scorecard, *opt_scorecards]
 
     # Save final agent definition
     best_agent.to_json(output_dir / "agent_definition_final.json")

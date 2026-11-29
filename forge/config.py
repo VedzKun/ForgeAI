@@ -37,10 +37,29 @@ class Settings(BaseSettings):
 
     # ── Pipeline ───────────────────────────────────────────────────────────────
     forge_max_iterations: int = 3
-    forge_token_budget: int = 200_000
+    forge_token_budget: int = 600_000
 
     # ── Misc ───────────────────────────────────────────────────────────────────
     log_level: str = "INFO"
+
+    def refresh_from_env(self) -> None:
+        """Reload mutable settings from environment variables (useful in UI reruns)."""
+        import os
+
+        if val := os.environ.get("GROQ_API_KEY"):
+            self.groq_api_key = val
+        if val := os.environ.get("OPENAI_API_KEY"):
+            self.openai_api_key = val
+        if val := os.environ.get("FORGE_LLM_PROVIDER"):
+            self.forge_llm_provider = val  # type: ignore[assignment]
+        if val := os.environ.get("FORGE_GENERATOR_MODEL"):
+            self.forge_generator_model = val
+        if val := os.environ.get("FORGE_JUDGE_MODEL"):
+            self.forge_judge_model = val
+        if val := os.environ.get("FORGE_MAX_ITERATIONS"):
+            self.forge_max_iterations = int(val)
+        if val := os.environ.get("FORGE_TOKEN_BUDGET"):
+            self.forge_token_budget = int(val)
 
     @property
     def project_root(self) -> Path:

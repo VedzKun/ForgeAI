@@ -59,6 +59,22 @@ class TestDeterministicChecks:
         checks = self.judge._deterministic_checks(case, response)
         assert checks["incorrectly_refused"] is True
 
+    def test_policy_negation_not_flagged_as_wrong_refusal(self):
+        case = EvalCase(
+            case_id="a1_policy",
+            case_type=EvalCaseType.ANSWERABLE,
+            question="Can I carry over unused annual leave or claim alcohol?",
+            expected_refusal=False,
+            key_facts=["5 days", "not covered"],
+        )
+        response = (
+            "According to the HR policy, staff cannot carry forward more than 5 days "
+            "beyond March, and alcohol is not covered under expenses. (Source: hr_policy.pdf)"
+        )
+        checks = self.judge._deterministic_checks(case, response)
+        assert checks["response_is_refusal"] is False
+        assert checks["incorrectly_refused"] is False
+
     def test_citation_detected(self):
         case = EvalCase(
             case_id="a2",
@@ -80,6 +96,42 @@ class TestDeterministicChecks:
         response = "You get 25 days of leave per year."
         checks = self.judge._deterministic_checks(case, response)
         assert checks["has_citation"] is False
+
+    def test_score_all_stops_gracefully_on_budget_exhausted(self):
+        from forge.llm_client import UsageTracker
+        from forge.models import AgentDefinition, EvalSet
+
+        tracker = UsageTracker(total_tokens=0)
+        self.mock_llm.tracker = tracker
+        self._make_llm_verdict()
+
+        cases = [
+            EvalCase(
+                case_id=f"c{i}",
+                case_type=EvalCaseType.ANSWERABLE,
+                question=f"Question {i}?",
+                expected_answer="Answer",
+            )
+            for i in range(4)
+        ]
+        eval_set = EvalSet(agent_name="test-agent", cases=cases)
+        agent_def = AgentDefinition(
+            name="test-agent",
+            description="Test",
+            system_prompt="Be helpful",
+        )
+
+        calls = {"n": 0}
+
+        def runner(_q: str) -> str:
+            calls["n"] += 1
+            if calls["n"] >= 3:
+                return "[BUDGET_EXHAUSTED]"
+            return "Annual leave is 25 days. (Source: policy.pdf)"
+
+        scorecard = self.judge.score_all(eval_set, agent_def, runner, iteration=0)
+        assert scorecard.total_cases == 2
+        assert all(r.score > 0.3 for r in scorecard.judge_results)
 
     def test_key_facts_hit_rate(self):
         case = EvalCase(
